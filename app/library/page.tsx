@@ -1,8 +1,15 @@
 "use client";
 import Link from "next/link";
-import React, { useEffect, useState, useMemo, memo, useCallback } from "react";
-import { LazyMotion, domAnimation, m, AnimatePresence } from "framer-motion";
-import { Search, Filter, Download, BookOpen, Clock } from "lucide-react";
+import React, { useState, useMemo, memo, useCallback, useDeferredValue } from "react";
+import {
+  Search,
+  Filter,
+  Download,
+  BookOpen,
+  Clock,
+  ChevronDown,
+  X,
+} from "lucide-react";
 
 interface Magazine {
   name: string;
@@ -652,16 +659,22 @@ const uniqueYears = ["All", ...getUniqueYears(initialMagazines)];
 
 const LibraryPage: React.FC = () => {
   const [selectedYear, setSelectedYear] = useState<string>("2026");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const deferredQuery = useDeferredValue(searchQuery.trim().toLowerCase());
 
-  // Use useMemo for filtering instead of useEffect + state
   const filteredMagazines = useMemo(() => {
-    if (selectedYear === "All") {
-      return initialMagazines;
-    }
-    return initialMagazines.filter((magazine) =>
-      magazine.month.includes(selectedYear),
-    );
-  }, [selectedYear]);
+    const list = initialMagazines.filter((magazine) => {
+      const matchesYear =
+        selectedYear === "All" || magazine.month.includes(selectedYear);
+      if (!matchesYear) return false;
+      if (!deferredQuery) return true;
+      return (
+        magazine.month.toLowerCase().includes(deferredQuery) ||
+        magazine.name.toLowerCase().includes(deferredQuery)
+      );
+    });
+    return [...list].reverse();
+  }, [selectedYear, deferredQuery]);
 
   const handleYearChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -670,44 +683,123 @@ const LibraryPage: React.FC = () => {
     [],
   );
 
+  const handleSearchChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setSearchQuery(e.target.value);
+    },
+    [],
+  );
+
+  const clearFilters = useCallback(() => {
+    setSelectedYear("All");
+    setSearchQuery("");
+  }, []);
+
   return (
-    <main className="pt-32 pb-24 bg-white min-h-screen">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-12 md:mb-20 animate-fade-in">
+    <main className="pt-24 sm:pt-28 md:pt-32 pb-20 md:pb-24 bg-white min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="text-center mb-12 md:mb-16 animate-fade-in">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-5">
+            <BookOpen size={14} aria-hidden="true" />
+            <span>Bi-Monthly Magazines • Resource Stall</span>
+          </div>
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter text-primary mb-4 md:mb-6">
             Spiritual <span className="text-secondary">Library</span>
           </h1>
-          <p className="text-lg md:text-xl text-gray-500 font-light max-w-2xl mx-auto">
-            Access our complete collection of Devuni Sparsha magazines, dating
-            back to 2008.
+          <p className="text-lg md:text-xl text-slate-600 font-light max-w-2xl mx-auto">
+            Access our complete collection of Devuni Sparsha Bi-Monthly
+            Magazines (2008–2026) — available here as PDFs and in print at the
+            church resource stall.
           </p>
         </div>
 
-        {/* Filter Section */}
-        <div className="glass p-6 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-primary/5 shadow-premium mb-8 md:mb-12 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4 text-center md:text-left">
+        {/* Resource Stall & 2027 Notice */}
+        <div className="mb-8 md:mb-12 p-6 md:p-8 rounded-[2rem] bg-primary/5 border border-primary/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-primary mb-1">
+              Print &amp; Digital Resource Stall
+            </p>
+            <p className="text-sm md:text-base text-slate-700 leading-relaxed">
+              Printed copies of our Bi-Monthly Magazines are available at the
+              Epaphras Ministries resource stall during Sunday Worship and
+              special gatherings, with upcoming 2027 editions releasing
+              bi-monthly.
+            </p>
+          </div>
+          <Link
+            href="/contact"
+            className="px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-dark active:scale-[0.98] transition-[background-color,transform] duration-150 shrink-0"
+            prefetch={true}
+          >
+            Contact Resource Desk
+          </Link>
+        </div>
+
+        {/* Filter & Search Section */}
+        <div className="glass p-5 md:p-7 rounded-[2rem] md:rounded-[2.5rem] border border-primary/10 shadow-premium mb-8 md:mb-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
             <div className="p-3 bg-primary/10 text-primary rounded-xl md:rounded-2xl shrink-0">
-              <BookOpen size={20} className="md:w-6 md:h-6" />
+              <BookOpen size={20} className="md:w-6 md:h-6" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-lg md:text-xl font-bold">Devuni Sparsha</h3>
-              <p className="text-[10px] md:text-sm text-gray-400 font-bold uppercase tracking-wider">
-                Archives
+              <h2 className="text-lg md:text-xl font-bold text-slate-900">
+                Devuni Sparsha Bi-Monthly
+              </h2>
+              <p
+                aria-live="polite"
+                className="text-xs md:text-sm text-slate-600 font-semibold"
+              >
+                Showing {filteredMagazines.length}{" "}
+                {filteredMagazines.length === 1 ? "issue" : "issues"}
+                {selectedYear !== "All" ? ` from ${selectedYear}` : " (2008 – 2026)"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 w-full md:w-auto">
-            <div className="relative flex-1 md:w-64">
-              <Filter
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+            <div className="relative flex-1 sm:w-64">
+              <label htmlFor="magazine-search" className="sr-only">
+                Search magazine issues by month or year
+              </label>
+              <Search
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
                 size={16}
+                aria-hidden="true"
+              />
+              <input
+                id="magazine-search"
+                type="search"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                placeholder="Search month or year..."
+                className="w-full bg-white border border-slate-200 rounded-xl md:rounded-2xl pl-10 pr-9 py-3 md:py-3.5 text-sm md:text-base font-medium text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            <div className="relative sm:w-48">
+              <label htmlFor="year-select" className="sr-only">
+                Filter magazines by year
+              </label>
+              <Filter
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
+                size={16}
+                aria-hidden="true"
               />
               <select
                 id="year-select"
                 value={selectedYear}
                 onChange={handleYearChange}
-                className="w-full bg-white border border-gray-100 rounded-xl md:rounded-2xl pl-10 md:pl-12 pr-6 py-3 md:py-4 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/5 transition-colors appearance-none font-bold text-gray-700 text-sm md:text-base"
+                className="w-full bg-white border border-slate-200 rounded-xl md:rounded-2xl pl-10 pr-10 py-3 md:py-3.5 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-colors appearance-none font-bold text-slate-800 text-sm md:text-base cursor-pointer"
               >
                 {uniqueYears.map((year) => (
                   <option key={year} value={year}>
@@ -715,13 +807,18 @@ const LibraryPage: React.FC = () => {
                   </option>
                 ))}
               </select>
+              <ChevronDown
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
+                size={16}
+                aria-hidden="true"
+              />
             </div>
           </div>
         </div>
 
         <MagazineView
           magazines={filteredMagazines}
-          selectedYear={selectedYear}
+          onClearFilters={clearFilters}
         />
       </div>
     </main>
@@ -730,35 +827,25 @@ const LibraryPage: React.FC = () => {
 
 interface MagazineViewProps {
   magazines: Magazine[];
-  selectedYear: string;
+  onClearFilters: () => void;
 }
 
-// Memoized magazine item component
 const MagazineItem = memo(function MagazineItem({
   item,
-  index,
 }: {
   item: Magazine;
-  index: number;
 }) {
   return (
-    <m.div
-      layout
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.2, delay: Math.min(index * 0.03, 0.3) }}
-      className="group glass p-4 md:p-6 rounded-2xl md:rounded-[2rem] border border-gray-100 hover:border-primary/20 hover:bg-primary/5 transition-colors flex flex-col sm:flex-row items-center justify-between gap-4 md:gap-6"
-    >
-      <div className="flex items-center gap-4 md:gap-6 w-full sm:w-auto text-center sm:text-left">
-        <div className="w-12 h-12 md:w-16 md:h-16 rounded-xl md:rounded-2xl bg-white shadow-sm flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
-          <Clock size={20} className="md:w-6 md:h-6" />
+    <article className="group glass p-4 md:p-6 rounded-2xl md:rounded-[2rem] border border-slate-200/70 hover:border-primary/25 hover:bg-primary/[0.03] transition-colors flex flex-col sm:flex-row items-center justify-between gap-4 md:gap-6">
+      <div className="flex items-center gap-4 md:gap-6 w-full sm:w-auto text-left">
+        <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl md:rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
+          <Clock size={20} className="md:w-6 md:h-6" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg md:text-xl font-bold text-gray-900 group-hover:text-primary transition-colors truncate">
-            {item.name}
+          <h3 className="text-lg md:text-xl font-bold text-slate-900 group-hover:text-primary transition-colors truncate">
+            {item.name.trim()}
           </h3>
-          <p className="text-sm md:text-base text-gray-500 font-medium">
+          <p className="text-sm md:text-base text-slate-600 font-medium">
             {item.month}
           </p>
         </div>
@@ -768,54 +855,60 @@ const MagazineItem = memo(function MagazineItem({
         href={item.download_url}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full sm:w-auto flex items-center justify-center gap-3 px-6 md:px-8 py-3 md:py-4 bg-gray-900 text-white rounded-xl md:rounded-2xl font-bold text-sm md:text-base hover:bg-primary transition-colors group/btn"
+        aria-label={`Download ${item.name.trim()} ${item.month} PDF`}
+        className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 md:px-8 py-3 md:py-3.5 bg-slate-900 text-white rounded-xl md:rounded-2xl font-bold text-sm md:text-base hover:bg-primary active:scale-[0.98] transition-[background-color,transform] duration-150 group/btn"
       >
         <Download
           size={18}
-          className="md:w-5 md:h-5 group-hover/btn:animate-bounce"
+          aria-hidden="true"
+          className="transition-transform duration-200 group-hover/btn:translate-y-0.5"
         />
         Download PDF
       </a>
-    </m.div>
+    </article>
   );
 });
 
 const MagazineView: React.FC<MagazineViewProps> = memo(function MagazineView({
   magazines,
-  selectedYear,
+  onClearFilters,
 }) {
-  return (
-    <LazyMotion features={domAnimation}>
-      <div className="grid grid-cols-1 gap-4">
-        <AnimatePresence mode="popLayout">
-          {magazines.length > 0 ? (
-            magazines.map((item, index) => (
-              <MagazineItem
-                key={`${item.month}-${selectedYear}`}
-                item={item}
-                index={index}
-              />
-            ))
-          ) : (
-            <m.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="py-20 text-center"
-            >
-              <div className="inline-block p-10 bg-gray-50 rounded-[3rem] border border-dashed border-gray-200">
-                <Search size={48} className="mx-auto text-gray-300 mb-6" />
-                <h4 className="text-2xl font-bold text-gray-400 mb-2">
-                  No magazines found
-                </h4>
-                <p className="text-gray-500">
-                  Please try selecting a different year.
-                </p>
-              </div>
-            </m.div>
-          )}
-        </AnimatePresence>
+  if (magazines.length === 0) {
+    return (
+      <div className="py-16 text-center animate-fade-in">
+        <div className="inline-flex flex-col items-center p-10 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-300 max-w-md">
+          <Search
+            size={44}
+            className="text-slate-400 mb-5"
+            aria-hidden="true"
+          />
+          <h3 className="text-2xl font-bold text-slate-800 mb-2">
+            No magazines found
+          </h3>
+          <p className="text-slate-600 mb-6 text-sm">
+            No issues match your current search or year filter.
+          </p>
+          <button
+            type="button"
+            onClick={onClearFilters}
+            className="px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-dark active:scale-[0.98] transition-[background-color,transform] duration-150"
+          >
+            Reset Filters
+          </button>
+        </div>
       </div>
-    </LazyMotion>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-3.5 md:gap-4">
+      {magazines.map((item) => (
+        <MagazineItem
+          key={`${item.month}-${item.download_url}`}
+          item={item}
+        />
+      ))}
+    </div>
   );
 });
 

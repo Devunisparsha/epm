@@ -1,19 +1,17 @@
-/* Telugu font loaded separately for better performance */
-@import url("https://fonts.googleapis.com/css2?family=Gidugu&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --primary: #2d3ed2;
-  --primary-dark: #1f2aad;
-  --secondary: #3dc4f0;
-  --accent: #9c8cf3;
-  --background: #e8eef4;
+  --primary: #0466c8;
+  --primary-dark: #034ea0;
+  --secondary: #0284c7;
+  --secondary-light: #7dd3fc;
+  --accent: #6d5ce7;
+  --background: #f8fafc;
   --foreground: #0f172a;
-  --glass: rgba(255, 255, 255, 0.7);
-  --glass-dark: rgba(15, 23, 42, 0.8);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-dark: rgba(15, 23, 42, 0.85);
 }
 
 /* Use CSS layers for better specificity management */
@@ -24,6 +22,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -35,31 +34,50 @@
     color: var(--foreground);
   }
 
-  /* Optimize images */
-  img {
-    content-visibility: auto;
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
   }
 }
 
 @layer components {
   .font-telugu {
-    font-family: "Gidugu", sans-serif;
+    font-family: var(--font-gidugu), "Gidugu", sans-serif;
     font-size: 1.35em;
     line-height: 1.4;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: -100%;
+    left: 1rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: 9999px;
+    background-color: var(--primary);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.875rem;
+    box-shadow: 0 10px 25px -5px rgba(4, 102, 200, 0.4);
+    transition: top 150ms ease;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
   }
 
   .glass {
     background: var(--glass);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.4);
   }
 
   .glass-dark {
     background: var(--glass-dark);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .text-gradient {
@@ -70,15 +88,20 @@
   }
 
   .bg-gradient-premium {
-    background: linear-gradient(135deg, #2d3ed2 0%, #3dc4f0 100%);
+    background: linear-gradient(135deg, #0466c8 0%, #0284c7 55%, #0369a1 100%);
   }
 
   .shadow-premium {
-    box-shadow: 0 10px 40px -10px rgba(45, 62, 210, 0.2);
+    box-shadow: 0 10px 35px -10px rgba(4, 102, 200, 0.16);
   }
 
   .shadow-premium-dark {
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+  }
+
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
   }
 }
 
@@ -122,8 +145,22 @@
   }
 }
 
+@keyframes carouselProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.5s ease-out forwards;
+}
+
+.animate-carousel-progress {
+  transform-origin: left center;
+  animation: carouselProgress 6s linear forwards;
 }
 
 nextjs-portal {
