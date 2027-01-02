@@ -17,6 +17,10 @@ import {
   ArrowUpRight,
   Phone,
   Navigation,
+  Volume2,
+  VolumeX,
+  Play,
+  Pause,
 } from "lucide-react";
 import {
   MINISTRY_INFO,
@@ -26,7 +30,6 @@ import {
   REGULAR_WEEKLY_SERVICES,
   MAJOR_2026_EVENTS,
   RECENT_SERMONS_DEC_2026,
-  type WorshipLocation,
 } from "./ministryData";
 
 export default function Home() {
@@ -34,7 +37,8 @@ export default function Home() {
     <main className="overflow-x-hidden">
       <Carousel />
       <QuickInfoStrip />
-      <NewYearBanner />
+      <PromiseCard />
+      <MinistryBanner />
       <EpaphraMinistries />
       <WeeklyServices />
       <WorshipPlaces />
@@ -56,7 +60,7 @@ const QuickInfoStrip = memo(function QuickInfoStrip() {
       external: false,
     },
     {
-      label: "4 Worship Centers",
+      label: "Worship Centers",
       detail: "Timings & Directions",
       href: "#worship-locations",
       icon: MapPin,
@@ -155,8 +159,173 @@ const fadeInUp = {
   },
 };
 
-// ---------------- New Year 2027 Banner --------------
-const NewYearBanner = memo(function NewYearBanner() {
+// ---------------- Ministries Promise Card --------------
+const PromiseCard = memo(function PromiseCard() {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
+  const { promise } = MINISTRY_INFO.featuredBanner;
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (prefersReducedMotion) {
+      video.pause();
+      setIsPlaying(false);
+    } else {
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => setIsPlaying(false));
+      }
+    }
+  }, []);
+
+  const togglePlay = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().then(() => setIsPlaying(true)).catch(() => {});
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setIsMuted(video.muted);
+  }, []);
+
+  return (
+    <section
+      id="ministry-promise"
+      aria-labelledby="ministry-promise-heading"
+      className="px-4 md:px-6 pb-8 md:pb-10 bg-white scroll-mt-28"
+    >
+      <div className="max-w-7xl mx-auto">
+        <m.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          variants={fadeInUp}
+          className="relative overflow-hidden rounded-[2rem] md:rounded-[3rem] bg-gradient-to-br from-fourth via-white to-sky-50/80 border border-primary/15 shadow-premium p-5 sm:p-8 lg:p-10"
+        >
+          <div className="absolute -top-24 -right-24 w-72 h-72 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+            {/* Animated Promise Card Video */}
+            <div className="lg:col-span-7">
+              <div className="relative aspect-video w-full overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-slate-950 shadow-premium-dark ring-1 ring-slate-900/15">
+                <video
+                  ref={videoRef}
+                  src={promise.videoSrc}
+                  poster={promise.posterSrc}
+                  loop
+                  muted={isMuted}
+                  playsInline
+                  preload="metadata"
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  aria-label="Epaphras Ministries Promise Card video — Deuteronomy 28:8"
+                  className="w-full h-full object-cover"
+                />
+
+                {/* Video quick controls */}
+                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={togglePlay}
+                    aria-label={isPlaying ? "Pause promise video" : "Play promise video"}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/20 text-white text-xs font-bold hover:bg-slate-950/85 active:scale-95 transition-[background-color,transform] duration-150 focus-visible:outline-white"
+                  >
+                    {isPlaying ? (
+                      <Pause size={13} aria-hidden="true" />
+                    ) : (
+                      <Play size={13} aria-hidden="true" />
+                    )}
+                    <span className="hidden sm:inline">
+                      {isPlaying ? "Pause" : "Play"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    aria-label={isMuted ? "Unmute promise video" : "Mute promise video"}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/20 text-white text-xs font-bold hover:bg-slate-950/85 active:scale-95 transition-[background-color,transform] duration-150 focus-visible:outline-white"
+                  >
+                    {isMuted ? (
+                      <VolumeX size={13} aria-hidden="true" />
+                    ) : (
+                      <Volume2 size={13} aria-hidden="true" />
+                    )}
+                    <span className="hidden sm:inline">
+                      {isMuted ? "Sound Off" : "Sound On"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Promise Text & Actions */}
+            <div className="lg:col-span-5 space-y-5 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider">
+                <Sparkles size={13} aria-hidden="true" />
+                <span>{promise.badge}</span>
+              </div>
+
+              <h2
+                id="ministry-promise-heading"
+                className="text-2xl sm:text-3xl font-black text-primary leading-snug font-telugu"
+              >
+                &ldquo;{promise.teluguVerse}&rdquo;
+              </h2>
+
+              <blockquote className="text-slate-700 text-base sm:text-lg font-medium leading-relaxed border-l-4 border-secondary/60 pl-4 text-left">
+                &ldquo;{promise.englishVerse}&rdquo;
+              </blockquote>
+
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1 text-xs sm:text-sm font-bold text-slate-600">
+                <span className="text-primary font-telugu text-base">
+                  — {promise.teluguReference}
+                </span>
+                <span className="text-slate-300" aria-hidden="true">
+                  •
+                </span>
+                <span className="uppercase tracking-wider text-secondary">
+                  {promise.englishReference}
+                </span>
+              </div>
+
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                {promise.englishBlessing}
+              </p>
+
+              <div className="pt-1 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
+                <a
+                  href={promise.videoSrc}
+                  download="Epaphras-Ministries-Promise-Card.mp4"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-primary text-white font-bold text-sm hover:bg-primary-dark active:scale-[0.98] transition-[background-color,transform] duration-150 shadow-premium"
+                >
+                  <Download size={16} aria-hidden="true" />
+                  Download Promise Card
+                </a>
+              </div>
+            </div>
+          </div>
+        </m.div>
+      </div>
+    </section>
+  );
+});
+
+// ---------------- Ministry Banner --------------
+const MinistryBanner = memo(function MinistryBanner() {
   return (
     <section className="px-4 md:px-6 pb-8 bg-white">
       <div className="max-w-7xl mx-auto">
@@ -174,13 +343,13 @@ const NewYearBanner = memo(function NewYearBanner() {
             <div className="space-y-3 max-w-3xl">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs sm:text-sm font-bold uppercase tracking-wider">
                 <Sparkles size={14} aria-hidden="true" />
-                <span>{MINISTRY_INFO.newYear2027.badge}</span>
+                <span>{MINISTRY_INFO.featuredBanner.badge}</span>
               </div>
               <h2 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight">
-                {MINISTRY_INFO.newYear2027.theme}
+                {MINISTRY_INFO.featuredBanner.theme}
               </h2>
               <p className="text-white/90 text-base md:text-lg font-light leading-relaxed">
-                {MINISTRY_INFO.newYear2027.greeting}
+                {MINISTRY_INFO.featuredBanner.greeting}
               </p>
             </div>
 
@@ -264,8 +433,8 @@ const EpaphraMinistries = memo(function EpaphraMinistries() {
                 </p>
                 <p>
                   హైదరాబాద్ పరిసర ప్రాంతాలలో నిర్వహిస్తున్న ఆరాధనలు, సువార్త
-                  సభల ద్వారా అన్యులు, నామకార్ధపు అనుభవములలో ఉన్నవారిని దేవుని
-                  రాజ్యము కొరకు సిద్దపరుస్తున్నారు.
+                  సభల ద్వారా అన్యులు, నామకార్థపు అనుభవములలో ఉన్నవారిని దేవుని
+                  రాజ్యము కొరకు సిద్ధపరుస్తున్నారు.
                 </p>
                 <p>
                   క్రీస్తు గురించి బోధించుట మాత్రమే కాదు గాని, బోధించిన దాని
@@ -376,12 +545,13 @@ const MajorEventsSection = memo(function MajorEventsSection() {
         <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-12 md:mb-16 gap-6 text-center md:text-left">
           <div className="max-w-2xl">
             <h2 className="text-3xl sm:text-4xl md:text-6xl font-black tracking-tighter text-primary mb-4">
-              2026 <span className="text-secondary">Highlights</span> &amp;
+              Recent <span className="text-secondary">Highlights</span> &amp;
               Events
             </h2>
             <p className="text-base sm:text-xl text-slate-600 font-light">
-              Revisit special services, Christmas celebrations, outreach events,
-              and live youth gatherings from DEVUNI SPARSHA.
+              Revisit New Year worship, Watch Night service, Christmas
+              celebrations, Easter, and Good Friday services from DEVUNI
+              SPARSHA.
             </p>
           </div>
           <a
@@ -699,42 +869,31 @@ const MagazineDisplay = memo(function MagazineDisplay() {
 
 //------------------------ Worship places------------------------
 const WorshipPlaces = memo(function WorshipPlaces() {
-  const [selectedPlace, setSelectedPlace] = useState<WorshipLocation | null>(
-    null,
-  );
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const [activeId, setActiveId] = useState<number | null>(null);
 
-  const openModal = useCallback(
-    (place: WorshipLocation, triggerEl: HTMLButtonElement | null) => {
-      triggerRef.current = triggerEl;
-      setSelectedPlace(place);
-    },
-    [],
-  );
-
-  const closeModal = useCallback(() => {
-    setSelectedPlace(null);
-    requestAnimationFrame(() => {
-      triggerRef.current?.focus();
-    });
+  const togglePlace = useCallback((id: number) => {
+    setActiveId((prev) => (prev === id ? null : id));
   }, []);
 
   useEffect(() => {
-    if (!selectedPlace) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    requestAnimationFrame(() => closeButtonRef.current?.focus());
+    if (activeId === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveId(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeId]);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [selectedPlace, closeModal]);
+  // Tailored focal points so vertical photos (Bhagyalatha, Chintal) frame cleanly
+  // inside the same consistent height container as landscape photos.
+  const imagePositionById: Record<number, string> = {
+    0: "object-center",
+    1: "object-[50%_46%]",
+    2: "object-[50%_30%]",
+    3: "object-center",
+  };
+
+  const hasSelection = activeId !== null;
 
   return (
     <section
@@ -750,206 +909,436 @@ const WorshipPlaces = memo(function WorshipPlaces() {
       />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <div className="text-center mb-12 md:mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-6xl font-black tracking-tighter text-primary mb-4 md:mb-6">
+        <div className="text-center mb-10 md:mb-14">
+          <h2 className="text-3xl sm:text-4xl md:text-6xl font-black tracking-tighter text-primary mb-4 md:mb-5">
             Worship Locations &amp; Branches
           </h2>
           <p className="text-base sm:text-xl text-slate-600 font-light max-w-2xl mx-auto">
-            Join us for worship, fasting prayer, and special outreach events at
-            our centers in and around Hyderabad.
+            Click any worship center below to expand its weekly timings,
+            address, and directions right inside the card.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {WORSHIP_LOCATIONS.map((place, index) => (
-            <m.button
-              key={place.id}
-              type="button"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-30px" }}
-              variants={{
-                hidden: { opacity: 0, y: 18 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: { delay: index * 0.07, duration: 0.4 },
-                },
-              }}
-              whileHover={{ y: -6, transition: { duration: 0.2 } }}
-              onClick={(e) => openModal(place, e.currentTarget)}
-              aria-haspopup="dialog"
-              className="relative aspect-[4/5] sm:aspect-[3/4] rounded-3xl md:rounded-[2.25rem] overflow-hidden group cursor-pointer shadow-premium border border-slate-200/70 bg-slate-900 text-left w-full focus-visible:outline-primary"
-            >
-              <img
-                src={place.image}
-                alt={place.name}
-                width={800}
-                height={1000}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-primary/35 to-transparent p-6 flex flex-col justify-end">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-secondary-light mb-1">
-                  {place.role}
-                </span>
-                <h3 className="text-white text-xl font-bold mb-1.5">
-                  {place.name}
-                </h3>
-                <p className="inline-flex items-center gap-1.5 text-white/95 text-xs font-semibold bg-white/15 backdrop-blur-sm border border-white/20 px-2.5 py-1 rounded-lg w-fit mb-2.5">
-                  <Clock size={12} className="shrink-0" aria-hidden="true" />
-                  <span>{place.quickSummary}</span>
-                </p>
-                <div className="flex items-center text-white/90 gap-1.5 text-xs font-medium">
-                  <MapPin size={14} className="shrink-0" aria-hidden="true" />
-                  <span>View Full Schedule &amp; Directions</span>
-                </div>
-              </div>
-            </m.button>
-          ))}
-        </div>
-      </div>
+        {/* Desktop (lg+): Starts as 4 uniform cards; clicking any card smoothly expands it inline */}
+        <div className="hidden lg:flex gap-4 h-[450px] items-stretch">
+          {WORSHIP_LOCATIONS.map((place) => {
+            const isActive = place.id === activeId;
+            const schedules = PRAYER_SCHEDULES.filter(
+              (p) => p.place === place.id,
+            );
+            const imgPos = imagePositionById[place.id] ?? "object-center";
 
-      <AnimatePresence>
-        {selectedPlace && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="worship-place-modal-title"
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 lg:p-8"
-          >
-            <m.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="absolute inset-0 bg-foreground/65 backdrop-blur-md"
-              onClick={closeModal}
-              aria-hidden="true"
-            />
-            <m.div
-              initial={{ opacity: 0, scale: 0.96, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 16 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="relative w-full max-w-4xl bg-white rounded-[2rem] md:rounded-[3rem] overflow-hidden shadow-2xl max-h-[92vh] flex flex-col"
-            >
-              <div className="relative h-44 sm:h-56 md:h-72 shrink-0 bg-slate-900">
-                <img
-                  src={selectedPlace.image}
-                  alt={selectedPlace.name}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent" />
-                <button
-                  ref={closeButtonRef}
-                  type="button"
-                  onClick={closeModal}
-                  className="absolute top-4 right-4 md:top-6 md:right-6 p-2.5 rounded-full bg-white/85 backdrop-blur-md text-primary hover:bg-primary hover:text-white transition-colors shadow-lg active:scale-95"
-                  aria-label="Close worship schedule modal"
-                >
-                  <X size={20} className="md:w-6 md:h-6" />
-                </button>
-              </div>
+            return (
+              <div
+                key={place.id}
+                style={{
+                  flexGrow: hasSelection ? (isActive ? 3.5 : 1) : 1,
+                  flexBasis: 0,
+                }}
+                className={`relative h-full min-w-0 rounded-[2rem] overflow-hidden ring-1 transition-[flex-grow,box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isActive
+                    ? "bg-white ring-primary/20 shadow-premium"
+                    : "bg-slate-900 ring-slate-900/10 shadow-premium hover:shadow-xl"
+                }`}
+              >
+                {isActive ? (
+                  <div className="h-full grid grid-cols-12">
+                    {/* Fixed-height framed church photo */}
+                    <div className="relative col-span-5 h-full bg-slate-900 overflow-hidden">
+                      <img
+                        src={place.image}
+                        alt={place.name}
+                        className={`w-full h-full object-cover ${imgPos}`}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/15" />
 
-              <div className="p-6 md:p-10 -mt-8 md:-mt-12 relative z-10 overflow-y-auto flex-1 custom-scrollbar">
-                <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-3">
-                  {selectedPlace.role}
-                </span>
-                <h4
-                  id="worship-place-modal-title"
-                  className="text-2xl md:text-4xl font-black text-primary mb-3 tracking-tighter leading-tight"
-                >
-                  {selectedPlace.name}
-                </h4>
-
-                {selectedPlace.address && (
-                  <p className="flex items-start gap-2 text-slate-600 text-sm md:text-base mb-4">
-                    <MapPin
-                      size={18}
-                      className="text-primary shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
-                    <span>{selectedPlace.address}</span>
-                  </p>
-                )}
-
-                {selectedPlace.livestreamNote && (
-                  <p className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-primary bg-primary/10 px-4 py-2 rounded-xl mb-6">
-                    <Radio size={15} className="shrink-0" aria-hidden="true" />
-                    <span>{selectedPlace.livestreamNote}</span>
-                  </p>
-                )}
-
-                <div
-                  className={`grid grid-cols-1 ${PRAYER_SCHEDULES.filter((p) => p.place === selectedPlace.id).length > 2 ? "lg:grid-cols-2" : "max-w-2xl"} gap-4 md:gap-6`}
-                >
-                  {PRAYER_SCHEDULES.filter(
-                    (p) => p.place === selectedPlace.id,
-                  ).map((prayer) => (
-                    <div
-                      key={prayer.id}
-                      className="flex items-center gap-4 md:gap-6 p-4 md:p-6 rounded-2xl bg-slate-50 border border-slate-200/70 group hover:border-primary/25 hover:bg-white hover:shadow-md transition-[border-color,background-color,box-shadow] duration-200"
-                    >
-                      <div className="p-3 md:p-4 rounded-xl bg-white shadow-sm text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                        <Clock
-                          size={20}
-                          className="md:w-6 md:h-6"
-                          aria-hidden="true"
-                        />
+                      <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                        <span className="px-3 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-secondary-light">
+                          {place.role}
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-white text-primary text-[10px] font-extrabold shadow-sm">
+                          {schedules.length}{" "}
+                          {schedules.length === 1 ? "Service" : "Services"}
+                        </span>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-1 gap-1">
-                          <span className="font-bold text-base md:text-lg text-slate-900">
-                            {prayer.day}
+
+                      <div className="absolute inset-x-0 bottom-0 p-5">
+                        <h3 className="text-2xl font-black text-white tracking-tight leading-tight mb-1.5">
+                          {place.name}
+                        </h3>
+                        <p className="flex items-start gap-1.5 text-white/85 text-xs leading-relaxed">
+                          <MapPin
+                            size={13}
+                            className="text-secondary-light shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span className="line-clamp-3">
+                            {place.address ??
+                              `${place.name}, Hyderabad, Telangana, India`}
                           </span>
-                          <span className="text-primary font-black uppercase text-xs sm:text-sm tracking-wider bg-primary/10 px-2.5 py-0.5 rounded-md w-fit">
-                            {prayer.time}
-                          </span>
-                        </div>
-                        <p className="text-slate-700 font-telugu text-base md:text-lg leading-relaxed">
-                          {prayer.description}
                         </p>
-                        {prayer.subtitle && (
-                          <p className="text-slate-500 text-xs font-medium mt-0.5">
-                            {prayer.subtitle}
-                          </p>
-                        )}
                       </div>
                     </div>
-                  ))}
-                </div>
-                <div className="mt-8 md:mt-10 flex flex-col sm:flex-row gap-3">
-                  <a
-                    href={selectedPlace.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-4 px-5 rounded-2xl bg-slate-900 text-white font-bold text-sm md:text-base hover:bg-slate-800 transition-[background-color,transform] duration-150 active:scale-[0.98]"
-                  >
-                    <Navigation size={18} aria-hidden="true" />
-                    Get Directions
-                  </a>
-                  <a
-                    href={MINISTRY_INFO.phoneHref}
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-4 px-5 rounded-2xl bg-primary/10 text-primary font-bold text-sm md:text-base hover:bg-primary/20 transition-[background-color,transform] duration-150 active:scale-[0.98]"
-                  >
-                    <Phone size={18} aria-hidden="true" />
-                    Call {MINISTRY_INFO.phoneDisplay}
-                  </a>
+
+                    {/* Inline Details Panel */}
+                    <m.div
+                      key={place.id}
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{
+                        duration: 0.25,
+                        delay: 0.1,
+                        ease: "easeOut",
+                      }}
+                      className="col-span-7 h-full flex flex-col min-h-0 bg-white"
+                    >
+                      <div className="px-5 pt-4 pb-3 border-b border-slate-100 shrink-0 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
+                            Weekly Service Schedule
+                          </p>
+                          <p className="text-sm font-black text-slate-900 truncate">
+                            {place.name} • {schedules.length}{" "}
+                            {schedules.length === 1
+                              ? "Gathering"
+                              : "Gatherings"}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          {place.livestreamNote && (
+                            <a
+                              href={SOCIAL_CHANNELS.youtube.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 border border-red-100 text-red-700 text-[11px] font-bold hover:bg-red-100 transition-colors"
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                              Live
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setActiveId(null)}
+                            aria-label={`Collapse ${place.name} details`}
+                            title="Close details"
+                            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                          >
+                            <X size={15} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="px-5 py-3.5 overflow-y-auto flex-1 custom-scrollbar space-y-2.5">
+                        {schedules.map((prayer) => (
+                          <div
+                            key={prayer.id}
+                            className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-slate-50/90 border border-slate-200/75"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-telugu text-base font-bold text-primary leading-snug truncate">
+                                {prayer.description}
+                              </p>
+                              <p className="text-xs text-slate-600 font-medium truncate">
+                                <span className="font-bold text-slate-800">
+                                  {prayer.day}
+                                </span>
+                                {prayer.subtitle ? ` • ${prayer.subtitle}` : ""}
+                              </p>
+                            </div>
+                            <span className="px-2.5 py-1 rounded-xl bg-primary/10 text-primary font-extrabold text-xs tracking-wide whitespace-nowrap shrink-0">
+                              {prayer.time}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="px-5 py-3.5 border-t border-slate-100 bg-slate-50/60 shrink-0 flex items-center gap-2.5">
+                        <a
+                          href={place.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark active:scale-[0.98] transition-[background-color,transform] duration-150 shadow-sm"
+                        >
+                          <Navigation size={14} aria-hidden="true" />
+                          Get Directions
+                        </a>
+                        <a
+                          href={MINISTRY_INFO.phoneHref}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-xs hover:border-primary/30 hover:text-primary active:scale-[0.98] transition-[border-color,color,transform] duration-150"
+                        >
+                          <Phone
+                            size={14}
+                            className="text-primary"
+                            aria-hidden="true"
+                          />
+                          {MINISTRY_INFO.phoneDisplay}
+                        </a>
+                      </div>
+                    </m.div>
+                  </div>
+                ) : (
                   <button
                     type="button"
-                    onClick={closeModal}
-                    className="sm:w-auto px-7 py-4 rounded-2xl bg-primary text-white font-bold text-sm md:text-base hover:bg-primary-dark hover:shadow-lg transition-[background-color,box-shadow,transform] duration-150 shadow-premium active:scale-[0.98]"
+                    onClick={() => setActiveId(place.id)}
+                    aria-expanded={false}
+                    className="relative w-full h-full text-left group cursor-pointer focus-visible:outline-primary"
                   >
-                    Close Schedule
+                    <img
+                      src={place.image}
+                      alt={place.name}
+                      className={`w-full h-full object-cover ${imgPos} transition-transform duration-500 ease-out group-hover:scale-105`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-primary/30 to-slate-950/15" />
+
+                    {/* Top badges */}
+                    <div className="absolute top-4 inset-x-4 flex items-center justify-between gap-2">
+                      {!hasSelection ? (
+                        <>
+                          <span className="px-2.5 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-secondary-light truncate">
+                            {place.role}
+                          </span>
+                          <span className="px-2.5 py-1 rounded-full bg-white text-primary text-[10px] font-extrabold shadow-sm shrink-0">
+                            {schedules.length}{" "}
+                            {schedules.length === 1 ? "Service" : "Services"}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="px-2 py-1 rounded-full bg-white text-primary text-[10px] font-extrabold shadow-sm">
+                            {schedules.length}{" "}
+                            {schedules.length === 1 ? "Service" : "Services"}
+                          </span>
+                          <span className="w-7 h-7 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white flex items-center justify-center group-hover:bg-primary transition-colors">
+                            <ArrowUpRight size={13} aria-hidden="true" />
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <div
+                      className={`absolute inset-x-0 bottom-0 ${
+                        hasSelection ? "p-4" : "p-5"
+                      }`}
+                    >
+                      {hasSelection && (
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-secondary-light mb-1 truncate">
+                          {place.role}
+                        </span>
+                      )}
+                      <h3
+                        className={`text-white font-black tracking-tight leading-snug mb-2 ${
+                          hasSelection ? "text-base" : "text-xl"
+                        }`}
+                      >
+                        {place.name}
+                      </h3>
+                      <p className="inline-flex items-center gap-1.5 text-white/95 text-xs font-semibold bg-white/15 backdrop-blur-md border border-white/20 px-2.5 py-1.5 rounded-xl max-w-full">
+                        <Clock
+                          size={12}
+                          className="text-secondary-light shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{place.quickSummary}</span>
+                      </p>
+
+                      {!hasSelection && (
+                        <div className="mt-3.5 pt-3 border-t border-white/15 flex items-center justify-between text-xs font-bold text-white/90 group-hover:text-secondary-light transition-colors">
+                          <span>View Timings &amp; Directions</span>
+                          <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </button>
-                </div>
+                )}
               </div>
-            </m.div>
-          </div>
-        )}
-      </AnimatePresence>
+            );
+          })}
+        </div>
+
+        {/* Mobile & Tablet (<lg): Starts with 4 uniform collapsed cards; tapping expands inline */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:hidden items-start">
+          {WORSHIP_LOCATIONS.map((place) => {
+            const isActive = place.id === activeId;
+            const schedules = PRAYER_SCHEDULES.filter(
+              (p) => p.place === place.id,
+            );
+            const imgPos = imagePositionById[place.id] ?? "object-center";
+
+            return (
+              <div
+                key={place.id}
+                className={`rounded-3xl overflow-hidden bg-white ring-1 transition-shadow duration-300 ${
+                  isActive
+                    ? "ring-primary/30 shadow-premium sm:col-span-2"
+                    : "ring-slate-200/80 shadow-sm"
+                }`}
+              >
+                {/* Identical fixed photo height (h-56) for all 4 locations */}
+                <button
+                  type="button"
+                  onClick={() => togglePlace(place.id)}
+                  aria-expanded={isActive}
+                  className="relative w-full h-56 text-left block overflow-hidden bg-slate-900 group cursor-pointer focus-visible:outline-primary"
+                >
+                  <img
+                    src={place.image}
+                    alt={place.name}
+                    className={`w-full h-full object-cover ${imgPos} transition-transform duration-500 ease-out group-hover:scale-105`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-primary/30 to-slate-950/15" />
+
+                  <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2">
+                    <span className="px-2.5 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-secondary-light">
+                      {place.role}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-white text-primary text-[10px] font-extrabold shadow-sm">
+                      {schedules.length}{" "}
+                      {schedules.length === 1 ? "Service" : "Services"}
+                    </span>
+                  </div>
+
+                  <div className="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="text-white text-xl font-black tracking-tight leading-tight mb-1">
+                        {place.name}
+                      </h3>
+                      <p className="inline-flex items-center gap-1.5 text-white/90 text-xs font-semibold">
+                        <Clock
+                          size={12}
+                          className="text-secondary-light shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{place.quickSummary}</span>
+                      </p>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition-colors ${
+                        isActive
+                          ? "bg-white text-primary shadow-sm"
+                          : "bg-white/15 backdrop-blur-md border border-white/20 text-white"
+                      }`}
+                    >
+                      {isActive ? (
+                        <>
+                          <X size={12} aria-hidden="true" />
+                          Close
+                        </>
+                      ) : (
+                        <>
+                          Details
+                          <ArrowUpRight size={12} aria-hidden="true" />
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isActive && (
+                    <m.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeOut" }}
+                      className="overflow-hidden"
+                    >
+                      <div className="p-4 sm:p-5 space-y-3.5 border-t border-slate-100">
+                        <p className="flex items-start gap-2 text-slate-600 text-xs sm:text-sm leading-relaxed">
+                          <MapPin
+                            size={15}
+                            className="text-primary shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {place.address ??
+                              `${place.name}, Hyderabad, Telangana, India`}
+                          </span>
+                        </p>
+
+                        {place.livestreamNote && (
+                          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-primary/5 border border-primary/15">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+                              <span className="text-xs font-bold text-primary truncate">
+                                {place.livestreamNote}
+                              </span>
+                            </div>
+                            <a
+                              href={SOCIAL_CHANNELS.youtube.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-primary shrink-0"
+                            >
+                              <Youtube size={14} aria-hidden="true" />
+                              Watch
+                            </a>
+                          </div>
+                        )}
+
+                        <div className="space-y-2">
+                          {schedules.map((prayer) => (
+                            <div
+                              key={prayer.id}
+                              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200/75"
+                            >
+                              <div className="min-w-0">
+                                <p className="font-telugu text-base font-bold text-primary leading-snug">
+                                  {prayer.description}
+                                </p>
+                                <p className="text-xs text-slate-600 font-medium">
+                                  <span className="font-bold text-slate-800">
+                                    {prayer.day}
+                                  </span>
+                                  {prayer.subtitle
+                                    ? ` • ${prayer.subtitle}`
+                                    : ""}
+                                </p>
+                              </div>
+                              <span className="px-2.5 py-1 rounded-xl bg-primary/10 text-primary font-extrabold text-xs whitespace-nowrap shrink-0">
+                                {prayer.time}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                          <a
+                            href={place.mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm hover:bg-primary-dark active:scale-[0.98] transition-[background-color,transform] duration-150"
+                          >
+                            <Navigation size={15} aria-hidden="true" />
+                            Get Directions
+                          </a>
+                          <a
+                            href={MINISTRY_INFO.phoneHref}
+                            className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm hover:bg-slate-200 active:scale-[0.98] transition-[background-color,transform] duration-150"
+                          >
+                            <Phone
+                              size={15}
+                              className="text-primary"
+                              aria-hidden="true"
+                            />
+                            Call {MINISTRY_INFO.phoneDisplay}
+                          </a>
+                        </div>
+                      </div>
+                    </m.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 });

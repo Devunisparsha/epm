@@ -46,7 +46,7 @@ const socialCards = [
     icon: WhatsAppIcon,
     href: SOCIAL_CHANNELS.whatsapp.href,
     color: "bg-green-600",
-    label: "Live service updates • 96666 66249",
+    label: `Live service updates • ${MINISTRY_INFO.phoneDisplay}`,
   },
   {
     name: "Telegram — Daily Promises",
@@ -134,7 +134,7 @@ const Contact: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopy("Address", MINISTRY_INFO.address)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-primary hover:text-white active:scale-95 transition-[background-color,color,transform] duration-150"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[36px] text-xs font-bold px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-primary hover:text-white active:scale-95 transition-[background-color,color,transform] duration-150"
                   aria-label="Copy main office address"
                 >
                   {copiedField === "Address" ? (
@@ -152,9 +152,9 @@ const Contact: React.FC = () => {
                 Main Office Address
               </h2>
               <p className="text-sm md:text-base text-slate-600 leading-relaxed mb-4">
-                Plot number 1, Shanti Nagar
+                Plot No. 6, Bhagyalatha Colony
                 <br />
-                Bhagyalatha Colony
+                Vanasthalipuram
                 <br />
                 Hyderabad – 500070, Telangana, India
               </p>
@@ -177,7 +177,7 @@ const Contact: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopy("Phone number", MINISTRY_INFO.phoneDisplay)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-primary hover:text-white active:scale-95 transition-[background-color,color,transform] duration-150"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[36px] text-xs font-bold px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-primary hover:text-white active:scale-95 transition-[background-color,color,transform] duration-150"
                   aria-label="Copy phone number"
                 >
                   {copiedField === "Phone number" ? (
@@ -210,7 +210,7 @@ const Contact: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopy("Email address", MINISTRY_INFO.email)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-primary hover:text-white active:scale-95 transition-[background-color,color,transform] duration-150"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[36px] text-xs font-bold px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-primary hover:text-white active:scale-95 transition-[background-color,color,transform] duration-150"
                   aria-label="Copy email address"
                 >
                   {copiedField === "Email address" ? (
@@ -299,7 +299,7 @@ const Contact: React.FC = () => {
                 </div>
                 <p className="text-xs text-slate-600 font-medium">
                   We look forward to connecting with you and sharing God&apos;s
-                  love. {MINISTRY_INFO.newYear2027.theme}.
+                  love. {MINISTRY_INFO.featuredBanner.theme}.
                 </p>
               </div>
             </div>

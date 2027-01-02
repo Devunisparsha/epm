@@ -50,18 +50,30 @@ export const MINISTRY_INFO = {
   tagline: "A Life of Example",
   mission:
     "Spreading the love of Christ and transforming lives through faith and service.",
-  newYear2027: {
-    year: "2027",
-    badge: "Welcome New Year 2027",
-    theme: "A New Year • A New Hope • A New Beginning",
+  featuredBanner: {
+    badge: "Epaphras Ministries • Since 1998",
+    theme: "Faith • Fellowship • Service in Christ",
     greeting:
-      "May the Lord guide you and your family with renewed grace, peace, and purpose throughout 2027.",
+      "Join us every week in worship, prayer, and the Word of God — in person across Hyderabad or live on DEVUNI SPARSHA.",
+    promise: {
+      badge: "Ministries Promise",
+      teluguReference: "ద్వితీ. 28:8",
+      englishReference: "Deuteronomy 28:8",
+      teluguVerse:
+        "నీవు చేయు ప్రయత్నములన్నిటిలోను నీకు దీవెన కలుగునట్లు యెహోవా ఆజ్ఞాపించును",
+      englishVerse:
+        "The Lord will command the blessing on you in everything you undertake.",
+      englishBlessing:
+        "May God bless every effort you make today and always!",
+      videoSrc: "/home/promise/promise-2027.mp4",
+      posterSrc: "/home/promise/promise-2027-poster.webp",
+    },
   },
   history:
     "Brother Epaphras began teaching the love of Christ to two individuals in 1998 and formally established Epaphras Ministries in 2004.",
   website: "https://www.epaphra.org/",
   address:
-    "Plot number 1, Shanti Nagar, Bhagyalatha Colony, Hyderabad – 500070, Telangana, India",
+    "Plot No. 6, Bhagyalatha Colony, Vanasthalipuram, Hyderabad – 500070, Telangana, India",
   phoneDisplay: "+91 96666 66249",
   phoneHref: "tel:+919666666249",
   email: "mail2church@gmail.com",
@@ -79,7 +91,7 @@ export const SOCIAL_CHANNELS = {
   },
   facebook: {
     name: "Facebook",
-    href: "https://www.facebook.com/Epaphrasministrieshyd/",
+    href: "https://www.facebook.com/epaphrasministries",
     label: "Join the conversation",
   },
   whatsapp: {
@@ -115,9 +127,8 @@ export const WORSHIP_LOCATIONS: WorshipLocation[] = [
     name: "Bhagyalatha",
     role: "Main Office & Church",
     address:
-      "Plot number 1, Shanti Nagar, Bhagyalatha Colony, Hyderabad – 500070, Telangana, India",
-    mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Epaphras+Ministries+Trust+Office+Bhagyalatha+Colony+Hyderabad",
+      "Plot No. 6, Bhagyalatha Colony, Vanasthalipuram, Hyderabad – 500070, Telangana, India",
+    mapsUrl: "https://maps.app.goo.gl/dH1iamxAYc9skdht7",
     quickSummary: "Sun 8:00 & 10:00 AM • Sat 7:00 PM",
     image: "/home/worshipPlace/bhagyalatha.webp",
     livestreamNote:
@@ -257,12 +268,22 @@ export const REGULAR_WEEKLY_SERVICES: RegularService[] = [
 
 export const MAJOR_2026_EVENTS: MinistryEvent[] = [
   {
+    title: "New Year Celebrations",
+    date: "01-01-2027",
+    location: "Pedda Amberpet Church",
+    description:
+      "Live New Year Worship (నూతన సంవత్సర ఆరాధన) from Pedda Amberpet Church celebrating God's faithfulness and blessings.",
+    youtubeUrl: "https://www.youtube.com/watch?v=gvW-BZCrlrg",
+    highlight: "New Year Live",
+  },
+  {
     title: "Watch Night Service",
     date: "31-12-2026",
     location: "Pedda Amberpet Church",
     description:
-      "Live-streamed from Pedda Amberpet Church welcoming 2027 with thanksgiving, worship, and prayer.",
-    highlight: "Welcoming 2027",
+      "Live-streamed from Pedda Amberpet Church welcoming the new year with thanksgiving, worship, and prayer.",
+    youtubeUrl: "https://www.youtube.com/watch?v=srk8YUVCcWA",
+    highlight: "Watch Night Live",
   },
   {
     title: "Christmas Celebrations – Pedda Amberpet",
@@ -283,21 +304,22 @@ export const MAJOR_2026_EVENTS: MinistryEvent[] = [
     highlight: "Christmas Live",
   },
   {
-    title: "Maytri Kuteer Semi-Christmas",
-    date: "20-12-2026",
-    location: "Maytri Kuteer",
+    title: "Easter Worship – Pedda Amberpet",
+    date: "05-04-2026",
+    location: "Pedda Amberpet Church",
     description:
-      "Special live Semi-Christmas outreach event held at Maytri Kuteer sharing the joy of Christ.",
-    highlight: "Outreach Event",
+      "Resurrection Sunday celebration (ఈస్టర్ ఆరాధన) rejoicing in the risen Lord with praise, worship, and the Word.",
+    youtubeUrl: "https://www.youtube.com/watch?v=w2sQrMUznY8",
+    highlight: "Easter Live",
   },
   {
-    title: "Youth Meeting Live",
-    date: "08-04-2026",
-    location: "Epaphras Ministries Live",
+    title: "Good Friday Worship – Pedda Amberpet",
+    date: "03-04-2026",
+    location: "Pedda Amberpet Church",
     description:
-      "Special live youth gathering inspiring young believers to live a life of example in Christ.",
-    youtubeUrl: "https://www.youtube.com/watch?v=lnxJn1RyBFY",
-    highlight: "Youth Live",
+      "Special Good Friday worship service (గుడ్ ఫ్రైడే ఆరాధన) reflecting on the sacrifice and boundless love of Christ.",
+    youtubeUrl: "https://www.youtube.com/watch?v=RFWmoxMlSJw",
+    highlight: "Good Friday Live",
   },
 ];
 

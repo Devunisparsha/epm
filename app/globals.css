@@ -47,6 +47,11 @@
     line-height: 1.4;
   }
 
+  .font-telugu-body {
+    font-family: var(--font-noto-telugu), "Noto Sans Telugu", sans-serif;
+    line-height: 1.8;
+  }
+
   .skip-link {
     position: fixed;
     top: -100%;

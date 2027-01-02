@@ -6,6 +6,8 @@ import { AnimatePresence, m } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Menu,
   X,
   Facebook,
@@ -197,34 +199,62 @@ export const Navbar: React.FC = memo(function Navbar() {
 
 const carouselSlides = [
   {
-    src: "/home/carousel/_DSC6521.webp",
-    alt: "Congregation gathered in worship at Epaphras Ministries",
-    caption: "Sunday Worship & Fellowship",
-    location: "Pedda Amberpet • Bhagyalatha • Chintal",
+    src: "/home/carousel/DSC00551.webp",
+    alt: "Joyful worship and celebration gathering at Epaphras Ministries with the congregation",
+    caption: "Worship & Thanksgiving",
+    location: "Epaphras Ministries • Hyderabad",
+    objectPosition: "object-center",
   },
   {
-    src: "/home/carousel/_DSC6126.webp",
-    alt: "Sunday worship and fellowship service at Epaphras Ministries",
-    caption: "Growing Together in the Word",
+    src: "/home/carousel/DSC02747.webp",
+    alt: "Pastor preaching the Word of God during worship service at Epaphras Ministries",
+    caption: "Preaching the Word of God",
     location: "Live Weekly on DEVUNI SPARSHA",
+    objectPosition: "object-[center_22%]",
   },
   {
-    src: "/home/carousel/_DSC6215.webp",
-    alt: "Prayer and praise gathering at Epaphras Ministries",
+    src: "/home/carousel/DSC00232.webp",
+    alt: "Congregation rejoicing in praise and worship at Epaphras Ministries",
+    caption: "Praise & Worship Fellowship",
+    location: "Pedda Amberpet • Bhagyalatha • Chintal",
+    objectPosition: "object-[center_25%]",
+  },
+  {
+    src: "/home/carousel/DSC02861.webp",
+    alt: "Epaphras Ministries leadership family warmly welcoming the church community",
+    caption: "Serving Together in Christ",
+    location: "A Life of Example • Since 1998",
+    objectPosition: "object-[center_20%]",
+  },
+  {
+    src: "/home/carousel/DSC00344.webp",
+    alt: "Believers gathered in fellowship and thanksgiving at Epaphras Ministries",
+    caption: "Growing in Faith & Community",
+    location: "Sunday Worship • 8:00 AM, 9:30 AM & 10:00 AM",
+    objectPosition: "object-[center_22%]",
+  },
+  {
+    src: "/home/carousel/DSC09738.webp",
+    alt: "Fervent prayer and intercession led from the pulpit at Epaphras Ministries",
     caption: "Fasting Prayer & Intercession",
     location: "Every Saturday • 7:00 PM IST",
+    objectPosition: "object-[center_20%]",
   },
   {
-    src: "/home/carousel/DSC06515.webp",
-    alt: "Epaphras Ministries community celebration",
-    caption: "Serving Communities Since 1998",
-    location: "Hyderabad & Surrounding Centers",
+    src: "/home/carousel/DSC09741.webp",
+    alt: "Pastoral blessing and message shared with the congregation at Epaphras Ministries",
+    caption: "Blessing in Everything You Undertake",
+    location: "Deuteronomy 28:8 • Ministries Promise",
+    objectPosition: "object-[center_20%]",
   },
 ];
 
 export const Carousel = memo(function Carousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isTextCollapsed, setIsTextCollapsed] = useState(false);
+  const [isHoveringText, setIsHoveringText] = useState(false);
+  const [hasUserToggledText, setHasUserToggledText] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   const handleNext = useCallback(() => {
@@ -244,6 +274,20 @@ export const Carousel = memo(function Carousel() {
   const togglePause = useCallback(() => {
     setIsPaused((prev) => !prev);
   }, []);
+
+  const toggleTextCollapsed = useCallback(() => {
+    setHasUserToggledText(true);
+    setIsTextCollapsed((prev) => !prev);
+  }, []);
+
+  // Auto-collapse hero overlay to the bottom dock after 3.5s so photos stay unobstructed
+  useEffect(() => {
+    if (isTextCollapsed || hasUserToggledText || isHoveringText) return;
+    const collapseTimer = setTimeout(() => {
+      setIsTextCollapsed(true);
+    }, 3500);
+    return () => clearTimeout(collapseTimer);
+  }, [isTextCollapsed, hasUserToggledText, isHoveringText]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -292,16 +336,18 @@ export const Carousel = memo(function Carousel() {
     <section
       aria-roledescription="carousel"
       aria-label="Epaphras Ministries Highlights"
-      onKeyDown={handleKeyDown}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      className="relative w-full px-3 sm:px-4 md:px-6 pt-20 sm:pt-24 md:pt-28 pb-6 md:pb-8 bg-white"
+      className="relative w-full px-3 sm:px-6 lg:px-8 pt-24 md:pt-28 pb-6 bg-slate-50"
     >
-      <div className="relative max-w-[1440px] mx-auto w-full min-h-[500px] sm:min-h-[540px] h-[calc(100svh-7.5rem)] md:h-[calc(100svh-9rem)] max-h-[680px] overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] md:rounded-[3rem] shadow-premium-dark bg-slate-950 ring-1 ring-slate-900/10">
+      <div
+        onKeyDown={handleKeyDown}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocus={() => setIsPaused(true)}
+        onBlur={() => setIsPaused(false)}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative max-w-7xl mx-auto w-full min-h-[480px] sm:min-h-[540px] h-[calc(100svh-8rem)] md:h-[calc(100svh-9.5rem)] max-h-[680px] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-premium-dark bg-slate-950 ring-1 ring-slate-900/10"
+      >
         {/* Stacked GPU crossfade + subtle Ken Burns zoom — keeps first slide immediately painted for optimal LCP */}
         {carouselSlides.map((slide, index) => {
           const isCurrent = index === currentIndex;
@@ -321,149 +367,252 @@ export const Carousel = memo(function Carousel() {
                 loading={index === 0 ? "eager" : "lazy"}
                 decoding={index === 0 ? "sync" : "async"}
                 fetchPriority={index === 0 ? "high" : "low"}
-                className={`w-full h-full object-cover object-center transition-transform duration-[6500ms] ease-out will-change-transform ${
-                  isCurrent ? "scale-[1.05]" : "scale-100"
+                className={`w-full h-full object-cover ${slide.objectPosition} transition-transform duration-[6500ms] ease-out will-change-transform ${
+                  isCurrent ? "scale-[1.04]" : "scale-100"
                 }`}
               />
             </div>
           );
         })}
 
-        {/* Multi-layered editorial scrim for crisp contrast across all viewports */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/45 to-slate-950/20 z-10 pointer-events-none" />
-        <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/35 to-transparent z-10 pointer-events-none" />
+        {/* Dynamic scrim — strong while hero text is expanded, lightens when collapsed so photos shine */}
+        <div
+          className={`absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-slate-950/15 z-10 pointer-events-none transition-opacity duration-700 ease-out ${
+            isTextCollapsed ? "opacity-0" : "opacity-100"
+          }`}
+        />
+        <div
+          className={`hidden md:block absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/25 to-transparent z-10 pointer-events-none transition-opacity duration-700 ease-out ${
+            isTextCollapsed ? "opacity-0" : "opacity-100"
+          }`}
+        />
+        <div
+          className={`absolute inset-x-0 bottom-0 h-44 sm:h-40 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent z-10 pointer-events-none transition-opacity duration-700 ease-out ${
+            isTextCollapsed ? "opacity-100" : "opacity-0"
+          }`}
+        />
 
-        {/* Top-right contextual slide pill */}
-        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-20 hidden sm:flex items-center gap-3 px-4 py-2 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/15 text-white">
+        {/* Top-right contextual slide caption pill */}
+        <div className="absolute top-3.5 right-3.5 sm:top-6 sm:right-6 md:top-7 md:right-7 z-20 flex items-center gap-2.5 px-3 sm:px-3.5 py-2 rounded-2xl bg-slate-950/60 backdrop-blur-md border border-white/15 text-white max-w-[calc(100%-1.75rem)] sm:max-w-xs">
           <span className="w-2 h-2 rounded-full bg-secondary-light shrink-0" />
-          <div className="text-left leading-tight">
-            <p className="text-xs font-bold tracking-wide">
+          <div className="text-left leading-tight min-w-0">
+            <p className="text-[11px] sm:text-xs font-bold tracking-wide truncate">
               {activeSlide.caption}
             </p>
-            <p className="text-[11px] text-slate-300 font-medium">
+            <p className="text-[10px] sm:text-[11px] text-white/75 truncate">
               {activeSlide.location}
             </p>
           </div>
         </div>
 
-        {/* Hero Copy Area — Bottom-Left Editorial on Desktop, Centered on Mobile */}
-        <div className="absolute inset-x-0 bottom-0 z-20 px-5 sm:px-8 md:px-12 lg:px-16 pb-20 sm:pb-24 md:pb-28 pt-12 flex flex-col items-center md:items-start text-center md:text-left">
-          <div className="max-w-3xl animate-fade-in">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-3 sm:mb-4 rounded-full bg-white/12 backdrop-blur-md border border-white/25 text-white text-[11px] sm:text-xs md:text-sm font-semibold tracking-wide shadow-lg">
+        {/* Always-accessible page heading even when the visual hero copy collapses */}
+        <h1 className="sr-only">Welcome to Epaphras Ministries</h1>
+
+        {/* Expanded Hero Copy — smoothly slides down & fades out after 3.5s */}
+        <div
+          aria-hidden={isTextCollapsed}
+          className={`absolute inset-x-0 bottom-0 z-20 px-5 sm:px-8 md:px-12 lg:px-14 pb-24 sm:pb-24 md:pb-24 pt-16 sm:pt-12 flex flex-col items-center md:items-start text-center md:text-left transition-[transform,opacity] duration-700 ease-out will-change-transform ${
+            isTextCollapsed
+              ? "opacity-0 translate-y-10 pointer-events-none"
+              : "opacity-100 translate-y-0"
+          }`}
+        >
+          <div
+            onMouseEnter={() => setIsHoveringText(true)}
+            onMouseLeave={() => setIsHoveringText(false)}
+            onFocus={() => setIsHoveringText(true)}
+            onBlur={() => setIsHoveringText(false)}
+            className="max-w-2xl"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-sm">
               <Sparkles
-                size={14}
+                size={13}
                 className="text-secondary-light shrink-0"
                 aria-hidden="true"
               />
-              <span className="line-clamp-1">
-                {MINISTRY_INFO.newYear2027.badge} •{" "}
-                {MINISTRY_INFO.newYear2027.theme}
+              <span>
+                {MINISTRY_INFO.featuredBanner.badge} •{" "}
+                {MINISTRY_INFO.featuredBanner.theme}
               </span>
             </div>
 
-            <h1 className="text-white text-3xl sm:text-5xl lg:text-6xl xl:text-[4.25rem] font-black tracking-tight mb-3 sm:mb-4 leading-[1.06] drop-shadow-2xl">
+            <p
+              aria-hidden="true"
+              className="text-white text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight mb-3 sm:mb-4 drop-shadow-lg leading-[1.06]"
+            >
               Welcome to{" "}
               <span className="text-secondary-light">Epaphras Ministries</span>
-            </h1>
+            </p>
 
-            <p className="text-slate-100/95 text-sm sm:text-lg md:text-xl max-w-2xl font-light leading-relaxed drop-shadow">
+            <p className="text-white/90 text-sm sm:text-base md:text-lg max-w-xl font-medium drop-shadow leading-relaxed">
               &ldquo;{MINISTRY_INFO.tagline}&rdquo; — {MINISTRY_INFO.mission}
             </p>
 
-            <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-2.5 sm:gap-3.5 w-full sm:w-auto">
+            <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3">
               <a
                 href="#worship-locations"
-                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white text-primary font-bold text-sm md:text-base shadow-lg hover:bg-slate-100 active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-white"
+                tabIndex={isTextCollapsed ? -1 : 0}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 rounded-full bg-white text-primary font-bold text-xs sm:text-sm shadow-lg hover:bg-fourth active:scale-95 transition-[background-color,transform] duration-150 focus-visible:outline-white"
               >
-                <Clock size={16} aria-hidden="true" />
+                <Clock size={15} aria-hidden="true" />
                 Service Timings &amp; Locations
               </a>
               <a
                 href={SOCIAL_CHANNELS.youtube.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white/12 backdrop-blur-md text-white border border-white/30 font-bold text-sm md:text-base hover:bg-white/22 active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-white"
+                tabIndex={isTextCollapsed ? -1 : 0}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 rounded-full bg-white/15 backdrop-blur-md text-white border border-white/30 font-bold text-xs sm:text-sm hover:bg-white/25 active:scale-95 transition-[background-color,transform] duration-150 focus-visible:outline-white"
               >
-                <Youtube size={16} aria-hidden="true" />
+                <Youtube size={15} aria-hidden="true" />
                 Watch Live
               </a>
+              <button
+                type="button"
+                onClick={toggleTextCollapsed}
+                tabIndex={isTextCollapsed ? -1 : 0}
+                aria-label="Minimize welcome text to view photo"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-3 rounded-full bg-slate-950/60 backdrop-blur-md text-white/90 border border-white/20 font-semibold text-xs sm:text-sm hover:bg-slate-950/80 hover:text-white active:scale-95 transition-[background-color,color,transform] duration-150 focus-visible:outline-white"
+              >
+                <ChevronDown size={15} aria-hidden="true" />
+                <span>View Photo</span>
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Bottom Glass Control Bar with Segmented Progress */}
-        <div className="absolute bottom-4 sm:bottom-5 md:bottom-7 inset-x-4 sm:inset-x-8 md:inset-x-12 lg:inset-x-16 z-30 flex items-center justify-between gap-3 sm:gap-6">
-          {/* Segmented Progress Indicators */}
+        {/* Bottom Dock: Collapsed Compact Hero Strip + Carousel Controls */}
+        <div className="absolute bottom-3.5 sm:bottom-5 md:bottom-6 inset-x-3.5 sm:inset-x-6 md:inset-x-10 z-30 flex flex-col gap-2.5 sm:gap-3">
+          {/* Compact Collapsed Hero Bar */}
           <div
-            role="tablist"
-            aria-label="Select carousel slide"
-            className="flex items-center gap-2 sm:gap-2.5 flex-1 max-w-xs sm:max-w-sm"
+            aria-hidden={!isTextCollapsed}
+            className={`transition-[transform,opacity] duration-500 ease-out will-change-transform ${
+              isTextCollapsed
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-4 pointer-events-none"
+            }`}
           >
-            {carouselSlides.map((slide, i) => {
-              const isCurrent = i === currentIndex;
-              return (
-                <button
-                  key={slide.src}
-                  type="button"
-                  role="tab"
-                  aria-selected={isCurrent}
-                  aria-label={`Go to slide ${i + 1}: ${slide.caption}`}
-                  onClick={() => goToSlide(i)}
-                  className="group relative flex-1 py-2.5 focus-visible:outline-white rounded-full"
-                >
-                  <span className="block h-1 w-full rounded-full bg-white/30 overflow-hidden group-hover:bg-white/45 transition-colors">
-                    {isCurrent && (
-                      <span
-                        key={`${currentIndex}-${isPaused ? "paused" : "play"}`}
-                        className="block h-full w-full rounded-full bg-secondary-light animate-carousel-progress"
-                        style={{
-                          animationPlayState: isPaused ? "paused" : "running",
-                        }}
-                      />
-                    )}
-                    {i < currentIndex && (
-                      <span className="block h-full w-full rounded-full bg-white/80" />
-                    )}
+            <div className="flex items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-5 py-2.5 rounded-2xl bg-slate-950/65 backdrop-blur-xl border border-white/15 shadow-lg">
+              <div className="min-w-0">
+                <p className="text-white text-xs sm:text-sm md:text-base font-black tracking-tight truncate">
+                  Epaphras{" "}
+                  <span className="text-secondary-light">Ministries</span>
+                  <span className="hidden md:inline font-medium text-white/80 ml-2">
+                    — {MINISTRY_INFO.tagline}
                   </span>
+                </p>
+                <p className="text-[11px] text-white/75 truncate sm:hidden">
+                  {MINISTRY_INFO.tagline}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <a
+                  href="#worship-locations"
+                  tabIndex={isTextCollapsed ? 0 : -1}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-2 rounded-full bg-white text-primary font-bold text-xs hover:bg-fourth active:scale-95 transition-[background-color,transform] duration-150 focus-visible:outline-white"
+                >
+                  <Clock size={13} aria-hidden="true" />
+                  <span>Timings</span>
+                </a>
+                <a
+                  href={SOCIAL_CHANNELS.youtube.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={isTextCollapsed ? 0 : -1}
+                  className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-2 rounded-full bg-white/15 text-white border border-white/25 font-bold text-xs hover:bg-white/25 active:scale-95 transition-[background-color,transform] duration-150 focus-visible:outline-white"
+                >
+                  <Youtube size={13} aria-hidden="true" />
+                  <span>Live</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={toggleTextCollapsed}
+                  tabIndex={isTextCollapsed ? 0 : -1}
+                  aria-expanded={!isTextCollapsed}
+                  aria-label="Expand welcome text"
+                  className="inline-flex items-center justify-center gap-1 min-w-[36px] min-h-[36px] px-2.5 sm:px-3 py-2 rounded-full bg-white/10 text-white border border-white/20 font-semibold text-xs hover:bg-white/20 active:scale-95 transition-[background-color,transform] duration-150 focus-visible:outline-white"
+                >
+                  <ChevronUp size={14} aria-hidden="true" />
+                  <span className="hidden sm:inline">Info</span>
                 </button>
-              );
-            })}
+              </div>
+            </div>
           </div>
 
-          {/* Slide Counter + Prev/Next/Pause Controls */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <span
-              className="hidden sm:inline-block text-xs font-bold tracking-widest text-white/80 tabular-nums"
-              aria-live="polite"
+          {/* Segmented Progress Indicators + Slide Controls */}
+          <div className="flex items-center justify-between gap-3 sm:gap-6">
+            <div
+              role="tablist"
+              aria-label="Select carousel slide"
+              className="flex items-center gap-1.5 sm:gap-2.5 flex-1 max-w-xs sm:max-w-sm"
             >
-              {formattedIndex} <span className="text-white/40">/</span>{" "}
-              {formattedTotal}
-            </span>
-            <div className="flex items-center gap-1.5 bg-slate-950/50 backdrop-blur-xl p-1 rounded-full border border-white/20">
-              <button
-                type="button"
-                onClick={handlePrev}
-                className="p-2 sm:p-2.5 rounded-full hover:bg-white hover:text-primary text-white active:scale-95 transition-[background-color,color,transform] duration-150 focus-visible:outline-white"
-                aria-label="Previous slide"
+              {carouselSlides.map((slide, i) => {
+                const isCurrent = i === currentIndex;
+                return (
+                  <button
+                    key={slide.src}
+                    type="button"
+                    role="tab"
+                    aria-selected={isCurrent}
+                    aria-label={`Go to slide ${i + 1}: ${slide.caption}`}
+                    onClick={() => goToSlide(i)}
+                    className="group relative flex-1 min-h-[36px] flex items-center focus-visible:outline-white rounded-full"
+                  >
+                    <span className="block h-1.5 sm:h-1 w-full rounded-full bg-white/30 overflow-hidden group-hover:bg-white/45 transition-colors">
+                      {isCurrent && (
+                        <span
+                          key={`${currentIndex}-${isPaused ? "paused" : "play"}`}
+                          className="block h-full w-full rounded-full bg-secondary-light animate-carousel-progress"
+                          style={{
+                            animationPlayState: isPaused ? "paused" : "running",
+                          }}
+                        />
+                      )}
+                      {i < currentIndex && (
+                        <span className="block h-full w-full rounded-full bg-white/80" />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Slide Counter + Prev/Next/Pause Controls */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <span
+                className="hidden sm:inline-block text-xs font-bold tracking-widest text-white/80 tabular-nums"
+                aria-live="polite"
               >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={togglePause}
-                className="p-2 sm:p-2.5 rounded-full hover:bg-white hover:text-primary text-white active:scale-95 transition-[background-color,color,transform] duration-150 focus-visible:outline-white"
-                aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
-              >
-                {isPaused ? <Play size={15} /> : <Pause size={15} />}
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                className="p-2 sm:p-2.5 rounded-full hover:bg-white hover:text-primary text-white active:scale-95 transition-[background-color,color,transform] duration-150 focus-visible:outline-white"
-                aria-label="Next slide"
-              >
-                <ChevronRight size={18} />
-              </button>
+                {formattedIndex} <span className="text-white/40">/</span>{" "}
+                {formattedTotal}
+              </span>
+              <div className="flex items-center gap-1 bg-slate-950/55 backdrop-blur-xl p-1 rounded-full border border-white/20">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full hover:bg-white hover:text-primary text-white active:scale-95 transition-[background-color,color,transform] duration-150 focus-visible:outline-white"
+                  aria-label="Previous slide"
+                >
+                  <ChevronLeft size={17} />
+                </button>
+                <button
+                  type="button"
+                  onClick={togglePause}
+                  className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full hover:bg-white hover:text-primary text-white active:scale-95 transition-[background-color,color,transform] duration-150 focus-visible:outline-white"
+                  aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
+                >
+                  {isPaused ? <Play size={14} /> : <Pause size={14} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full hover:bg-white hover:text-primary text-white active:scale-95 transition-[background-color,color,transform] duration-150 focus-visible:outline-white"
+                  aria-label="Next slide"
+                >
+                  <ChevronRight size={17} />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -597,12 +746,12 @@ export const Footer: React.FC = memo(function Footer() {
             <h2 className="text-lg font-bold mb-6 text-white">
               Quick Navigation
             </h2>
-            <ul className="space-y-3.5">
+            <ul className="space-y-1.5">
               {footerLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="text-slate-300 hover:text-secondary-light inline-flex items-center gap-2 group transition-colors rounded-md focus-visible:outline-secondary-light"
+                    className="text-slate-300 hover:text-secondary-light inline-flex items-center gap-2 py-2 group transition-colors rounded-md focus-visible:outline-secondary-light"
                     prefetch={true}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary-light opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -631,7 +780,7 @@ export const Footer: React.FC = memo(function Footer() {
                     onClick={toggleMap}
                     aria-expanded={showMap}
                     aria-controls="footer-map-panel"
-                    className="inline-flex items-center gap-2 text-secondary-light hover:text-white hover:bg-white/15 active:scale-95 transition-[color,background-color,transform] duration-150 text-xs font-bold group bg-white/10 py-2 px-3.5 rounded-lg border border-white/10 w-fit focus-visible:outline-secondary-light"
+                    className="inline-flex items-center gap-2 min-h-[40px] text-secondary-light hover:text-white hover:bg-white/15 active:scale-95 transition-[color,background-color,transform] duration-150 text-xs font-bold group bg-white/10 py-2.5 px-4 rounded-lg border border-white/10 w-fit focus-visible:outline-secondary-light"
                   >
                     <Map
                       size={14}
@@ -683,14 +832,14 @@ export const Footer: React.FC = memo(function Footer() {
               className="mt-10 h-[360px] md:h-[420px] rounded-3xl overflow-hidden border border-white/15 shadow-2xl relative bg-slate-900"
             >
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1910.965123064141!2d78.58926183249288!3d17.329661927186777!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcba119b342fb41%3A0x69d3bf88abc71ae7!2sEpaphras%20Ministries%20Trust%20Office!5e0!3m2!1sen!2sin!4v1768925067334!5m2!1sen!2sin"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1910.965123064141!2d78.5885997!3d17.3322923!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcba1e6ff3181a5%3A0x7ce8f92a1e87217a!2sEpaphras%20Gospel%20Church%20Bhagyalatha%20colony!5e0!3m2!1sen!2sin!4v1768925067334!5m2!1sen!2sin"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Epaphras Ministries Trust Office Map"
+                title="Epaphras Gospel Church Bhagyalatha Colony & Main Office Map"
               />
             </m.div>
           )}
@@ -705,78 +854,5 @@ export const Footer: React.FC = memo(function Footer() {
       </div>
     </footer>
     </>
-  );
-});
-
-export const YouthRetreat = memo(function YouthRetreat() {
-  const googleFormLink = "https://forms.gle/5zrt3denr5RBcQqHA";
-
-  return (
-    <div className="relative bg-gradient-to-br from-[#2D3ED2] via-[#3DC4F0] to-[#9C8CF3] min-h-screen flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-      {/* Decorative Blurs */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute w-72 h-72 bg-white opacity-10 rounded-full top-[-4rem] left-[-4rem] blur-3xl"></div>
-        <div className="absolute w-96 h-96 bg-white opacity-10 rounded-full bottom-[-6rem] right-[-6rem] blur-3xl"></div>
-      </div>
-
-      {/* Main Content */}
-      <div className="relative z-10 bg-white/90 backdrop-blur-md p-10 sm:p-12 rounded-3xl shadow-2xl max-w-2xl w-full text-center">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
-          Epaphras Ministries
-        </h1>
-        <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-[#2D3ED2] mb-6">
-          Youth Retreat 2025
-        </h2>
-
-        <p className="text-gray-700 text-md sm:text-lg md:text-xl mb-4 leading-relaxed">
-          Join us for a powerful weekend of worship, growth, and unforgettable
-          memories.
-        </p>
-
-        {/* Tagline in English */}
-        <p className="text-gray-800 font-medium text-sm sm:text-base md:text-lg italic mb-2">
-          "Encounter God. Embrace Purpose. Ignite Your Faith."
-        </p>
-
-        {/* Tagline in Telugu */}
-        <p className="text-gray-700 text-sm sm:text-base md:text-lg mb-6 leading-snug">
-          దేవుని ప్రేమను అనుభవించి, కొత్తగా జీవించండి!
-        </p>
-
-        {/* Event Info Boxes */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-          {/* Date Box */}
-          <div className="bg-[#EEF2FF] border border-[#CBD5E1] rounded-xl shadow-sm px-5 py-4 text-left">
-            <h3 className="text-[#2D3ED2] font-semibold text-lg mb-2">
-              📅 Dates
-            </h3>
-            <p className="text-gray-800 font-medium text-base">
-              September 23 – 25, 2025
-            </p>
-          </div>
-
-          {/* Venue Box */}
-          <div className="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl shadow-sm px-5 py-4 text-left">
-            <h3 className="text-green-700 font-semibold text-lg mb-2">
-              📍 Venue
-            </h3>
-            <p className="text-gray-800 text-base leading-relaxed">
-              WORD AND DEED HIGH SCHOOL, Vijayawada Hwy, Samson Colony,
-              Hayathnagar_Khalsa, Hyderabad, Telangana 501505
-            </p>
-          </div>
-        </div>
-
-        {/* Register Button */}
-        <a
-          href={googleFormLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block bg-[#2D3ED2] text-white font-semibold text-md sm:text-lg py-3 px-8 rounded-full shadow-lg hover:bg-[#1f2aad] focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all hover:scale-105"
-        >
-          Enroll Now
-        </a>
-      </div>
-    </div>
   );
 });
