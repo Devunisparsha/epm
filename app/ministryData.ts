@@ -73,9 +73,9 @@ export const MINISTRY_INFO = {
     "Brother Epaphras began teaching the love of Christ to two individuals in 1998 and formally established Epaphras Ministries in 2004.",
   website: "https://www.epaphra.org/",
   address:
-    "Plot No. 6, Bhagyalatha Colony, Vanasthalipuram, Hyderabad – 500070, Telangana, India",
+    "Plot no 1, Bhagyalatha, BDL colony, near Bank of Baroda, Vanasthalipuram, Hyderabad – 500070, Telangana, India",
   addressLines: [
-    "Plot No. 6, Bhagyalatha Colony",
+    "Plot no 1, Bhagyalatha, BDL colony, near Bank of Baroda",
     "Vanasthalipuram",
     "Hyderabad – 500070, Telangana, India",
   ],
@@ -133,7 +133,7 @@ export const WORSHIP_LOCATIONS: WorshipLocation[] = [
     name: "Bhagyalatha",
     role: "Main Office & Church",
     address:
-      "Plot No. 6, Bhagyalatha Colony, Vanasthalipuram, Hyderabad – 500070, Telangana, India",
+      "Plot no 1, Bhagyalatha, BDL colony, near Bank of Baroda, Vanasthalipuram, Hyderabad – 500070, Telangana, India",
     mapsUrl: "https://maps.app.goo.gl/dH1iamxAYc9skdht7",
     quickSummary: "Sun 8:00 & 10:00 AM • Sat 7:00 PM",
     image: "/home/worshipPlace/bhagyalatha.webp",
