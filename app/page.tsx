@@ -1,6 +1,7 @@
 "use client";
 import { useState, useCallback, useEffect, useRef, memo } from "react";
 import { Carousel } from "./components";
+import { SkeletonImage } from "./Skeleton";
 import Link from "next/link";
 import { m, AnimatePresence } from "framer-motion";
 import {
@@ -161,12 +162,37 @@ const fadeInUp = {
 
 // ---------------- Ministries Promise Card --------------
 const PromiseCard = memo(function PromiseCard() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const [isVideoReady, setIsVideoReady] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const { promise } = MINISTRY_INFO.featuredBanner;
 
+  // Defer downloading the 4.5 MB promise video until the section nears the viewport
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoadVideo(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px", threshold: 0.05 },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoadVideo) return;
     const video = videoRef.current;
     if (!video) return;
     const prefersReducedMotion = window.matchMedia(
@@ -178,12 +204,16 @@ const PromiseCard = memo(function PromiseCard() {
     } else {
       const playPromise = video.play();
       if (playPromise !== undefined) {
-        playPromise.catch(() => setIsPlaying(false));
+        playPromise.then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
       }
     }
-  }, []);
+  }, [shouldLoadVideo]);
 
   const togglePlay = useCallback(() => {
+    if (!shouldLoadVideo) {
+      setShouldLoadVideo(true);
+      return;
+    }
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
@@ -192,7 +222,7 @@ const PromiseCard = memo(function PromiseCard() {
       video.pause();
       setIsPlaying(false);
     }
-  }, []);
+  }, [shouldLoadVideo]);
 
   const toggleMute = useCallback(() => {
     const video = videoRef.current;
@@ -203,6 +233,7 @@ const PromiseCard = memo(function PromiseCard() {
 
   return (
     <section
+      ref={sectionRef}
       id="ministry-promise"
       aria-labelledby="ministry-promise-heading"
       className="px-4 md:px-6 pb-8 md:pb-10 bg-white scroll-mt-28"
@@ -222,22 +253,48 @@ const PromiseCard = memo(function PromiseCard() {
             {/* Animated Promise Card Video */}
             <div className="lg:col-span-7">
               <div className="relative aspect-video w-full overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-slate-950 shadow-premium-dark ring-1 ring-slate-900/15">
+                {/* Poster image with shimmer skeleton until video frames are ready */}
+                {!isVideoReady && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 z-[1] pointer-events-none"
+                  >
+                    <SkeletonImage
+                      src={promise.posterSrc}
+                      alt=""
+                      tone="dark"
+                      width={1280}
+                      height={720}
+                      className="w-full h-full object-cover"
+                    />
+                    {shouldLoadVideo && (
+                      <div className="absolute inset-0 skeleton-shimmer-dark opacity-35" />
+                    )}
+                  </div>
+                )}
                 <video
                   ref={videoRef}
-                  src={promise.videoSrc}
+                  src={shouldLoadVideo ? promise.videoSrc : undefined}
                   poster={promise.posterSrc}
                   loop
                   muted={isMuted}
                   playsInline
-                  preload="metadata"
-                  onPlay={() => setIsPlaying(true)}
+                  preload={shouldLoadVideo ? "metadata" : "none"}
+                  onLoadedData={() => setIsVideoReady(true)}
+                  onCanPlay={() => setIsVideoReady(true)}
+                  onPlay={() => {
+                    setIsVideoReady(true);
+                    setIsPlaying(true);
+                  }}
                   onPause={() => setIsPlaying(false)}
                   aria-label="Epaphras Ministries Promise Card video — Deuteronomy 28:8"
-                  className="w-full h-full object-cover"
+                  className={`relative z-[2] w-full h-full object-cover transition-opacity duration-500 ${
+                    isVideoReady ? "opacity-100" : "opacity-0"
+                  }`}
                 />
 
                 {/* Video quick controls */}
-                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 flex items-center gap-2">
+                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-[3] flex items-center gap-2">
                   <button
                     type="button"
                     onClick={togglePlay}
@@ -395,14 +452,13 @@ const EpaphraMinistries = memo(function EpaphraMinistries() {
           >
             <div className="relative group inline-block md:block">
               <div className="absolute -inset-4 bg-gradient-to-r from-primary to-secondary rounded-3xl blur-2xl opacity-20 group-hover:opacity-30 transition-opacity" />
-              <img
+              <SkeletonImage
                 src="/Logo.png"
                 alt="Epaphras Ministries Logo"
                 width={256}
                 height={256}
-                loading="lazy"
-                decoding="async"
-                className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 rounded-full shadow-premium mx-auto md:mx-0 object-cover border-4 border-white"
+                containerClassName="relative block w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 rounded-full shadow-premium mx-auto md:mx-0 overflow-hidden border-4 border-white"
+                className="w-full h-full object-cover"
               />
             </div>
 
@@ -821,14 +877,12 @@ const MagazineDisplay = memo(function MagazineDisplay() {
               className="group relative overflow-hidden rounded-3xl md:rounded-[2.5rem] bg-white border border-slate-200/70 shadow-premium flex flex-col sm:flex-row hover:border-primary/25 transition-colors"
             >
               <div className="relative w-full sm:w-2/5 aspect-[4/3] sm:aspect-[3/4] overflow-hidden bg-slate-100">
-                <img
+                <SkeletonImage
                   src={magazine.image}
                   alt={`${magazine.name} - ${magazine.month}`}
                   width={411}
                   height={623}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
+                  className="w-full h-full object-cover group-hover:scale-105"
                 />
               </div>
 
@@ -945,14 +999,15 @@ const WorshipPlaces = memo(function WorshipPlaces() {
                   <div className="h-full grid grid-cols-12">
                     {/* Fixed-height framed church photo */}
                     <div className="relative col-span-5 h-full bg-slate-900 overflow-hidden">
-                      <img
+                      <SkeletonImage
                         src={place.image}
                         alt={place.name}
+                        tone="dark"
                         className={`w-full h-full object-cover ${imgPos}`}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/15" />
+                      <div className="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/15" />
 
-                      <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                      <div className="absolute top-4 left-4 right-4 z-[3] flex items-center justify-between gap-2">
                         <span className="px-3 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-secondary-light">
                           {place.role}
                         </span>
@@ -962,7 +1017,7 @@ const WorshipPlaces = memo(function WorshipPlaces() {
                         </span>
                       </div>
 
-                      <div className="absolute inset-x-0 bottom-0 p-5">
+                      <div className="absolute inset-x-0 bottom-0 z-[3] p-5">
                         <h3 className="text-2xl font-black text-white tracking-tight leading-tight mb-1.5">
                           {place.name}
                         </h3>
@@ -1084,17 +1139,16 @@ const WorshipPlaces = memo(function WorshipPlaces() {
                     aria-expanded={false}
                     className="relative w-full h-full text-left group cursor-pointer focus-visible:outline-primary"
                   >
-                    <img
+                    <SkeletonImage
                       src={place.image}
                       alt={place.name}
-                      className={`w-full h-full object-cover ${imgPos} transition-transform duration-500 ease-out group-hover:scale-105`}
-                      loading="lazy"
-                      decoding="async"
+                      tone="dark"
+                      className={`w-full h-full object-cover ${imgPos} ease-out group-hover:scale-105`}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-primary/30 to-slate-950/15" />
+                    <div className="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/95 via-primary/30 to-slate-950/15" />
 
                     {/* Top badges */}
-                    <div className="absolute top-4 inset-x-4 flex items-center justify-between gap-2">
+                    <div className="absolute top-4 inset-x-4 z-[3] flex items-center justify-between gap-2">
                       {!hasSelection ? (
                         <>
                           <span className="px-2.5 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-secondary-light truncate">
@@ -1119,7 +1173,7 @@ const WorshipPlaces = memo(function WorshipPlaces() {
                     </div>
 
                     <div
-                      className={`absolute inset-x-0 bottom-0 ${
+                      className={`absolute inset-x-0 bottom-0 z-[3] ${
                         hasSelection ? "p-4" : "p-5"
                       }`}
                     >
@@ -1185,16 +1239,15 @@ const WorshipPlaces = memo(function WorshipPlaces() {
                   aria-expanded={isActive}
                   className="relative w-full h-56 text-left block overflow-hidden bg-slate-900 group cursor-pointer focus-visible:outline-primary"
                 >
-                  <img
+                  <SkeletonImage
                     src={place.image}
                     alt={place.name}
-                    className={`w-full h-full object-cover ${imgPos} transition-transform duration-500 ease-out group-hover:scale-105`}
-                    loading="lazy"
-                    decoding="async"
+                    tone="dark"
+                    className={`w-full h-full object-cover ${imgPos} ease-out group-hover:scale-105`}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-primary/30 to-slate-950/15" />
+                  <div className="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/95 via-primary/30 to-slate-950/15" />
 
-                  <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2">
+                  <div className="absolute top-3.5 inset-x-3.5 z-[3] flex items-center justify-between gap-2">
                     <span className="px-2.5 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-secondary-light">
                       {place.role}
                     </span>
@@ -1204,7 +1257,7 @@ const WorshipPlaces = memo(function WorshipPlaces() {
                     </span>
                   </div>
 
-                  <div className="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between gap-3">
+                  <div className="absolute inset-x-0 bottom-0 z-[3] p-4 flex items-end justify-between gap-3">
                     <div className="min-w-0">
                       <h3 className="text-white text-xl font-black tracking-tight leading-tight mb-1">
                         {place.name}

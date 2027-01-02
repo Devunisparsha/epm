@@ -74,6 +74,12 @@ export const MINISTRY_INFO = {
   website: "https://www.epaphra.org/",
   address:
     "Plot No. 6, Bhagyalatha Colony, Vanasthalipuram, Hyderabad – 500070, Telangana, India",
+  addressLines: [
+    "Plot No. 6, Bhagyalatha Colony",
+    "Vanasthalipuram",
+    "Hyderabad – 500070, Telangana, India",
+  ],
+  mapsUrl: "https://maps.app.goo.gl/dH1iamxAYc9skdht7",
   phoneDisplay: "+91 96666 66249",
   phoneHref: "tel:+919666666249",
   email: "mail2church@gmail.com",

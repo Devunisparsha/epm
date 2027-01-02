@@ -22,6 +22,7 @@ import {
   MAJOR_2026_EVENTS,
   RECENT_SERMONS_DEC_2026,
 } from "../ministryData";
+import { SkeletonImage } from "../Skeleton";
 
 // Configuration
 const CHANNEL_HANDLE = "@devunisparsha";
@@ -262,31 +263,27 @@ const PlaylistImage: React.FC<{
   fallbackSrc: string;
   alt: string;
   className?: string;
-}> = ({ src, fallbackSrc, alt, className }) => {
-  const [imgSrc, setImgSrc] = useState(src);
-
-  useEffect(() => {
-    setImgSrc(src);
-  }, [src]);
-
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={imgSrc}
-      alt={alt}
-      width={640}
-      height={360}
-      className={className}
-      loading="lazy"
-      decoding="async"
-      onError={() => {
-        if (imgSrc !== fallbackSrc) {
-          setImgSrc(fallbackSrc);
-        }
-      }}
-    />
-  );
-};
+  tone?: "light" | "dark";
+  refreshing?: boolean;
+}> = ({
+  src,
+  fallbackSrc,
+  alt,
+  className,
+  tone = "light",
+  refreshing = false,
+}) => (
+  <SkeletonImage
+    src={src}
+    fallbackSrc={fallbackSrc}
+    alt={alt}
+    width={640}
+    height={360}
+    tone={tone}
+    refreshing={refreshing}
+    className={className}
+  />
+);
 
 const MessagePage: React.FC = () => {
   const [playlists, setPlaylists] = useState<Playlist[]>(FALLBACK_PLAYLISTS);
@@ -545,17 +542,14 @@ const MessagePage: React.FC = () => {
               >
                 {sermon.videoId && (
                   <div className="relative aspect-video overflow-hidden bg-slate-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <SkeletonImage
                       src={`https://i.ytimg.com/vi/${sermon.videoId}/hqdefault.jpg`}
                       alt={sermon.englishTitle}
                       width={480}
                       height={360}
                       className="w-full h-full object-cover"
-                      loading="lazy"
-                      decoding="async"
                     />
-                    <div className="absolute top-3 right-3 px-2.5 py-1 bg-red-600 text-white text-[10px] font-black rounded-full flex items-center gap-1 shadow">
+                    <div className="absolute top-3 right-3 z-[2] px-2.5 py-1 bg-red-600 text-white text-[10px] font-black rounded-full flex items-center gap-1 shadow">
                       <Youtube size={12} aria-hidden="true" />
                       WATCH
                     </div>
@@ -758,15 +752,17 @@ const MessagePage: React.FC = () => {
                     src={featuredPlaylist.thumbnailUrl}
                     fallbackSrc={featuredPlaylist.fallbackThumbnailUrl}
                     alt={featuredPlaylist.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    tone="dark"
+                    refreshing={syncing}
+                    className="w-full h-full object-cover group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
-                  <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
+                  <div className="absolute inset-0 z-[3] flex items-center justify-center">
                     <span className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-white/95 text-primary shadow-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-red-600 group-hover:text-white transition-[transform,background-color,color] duration-300">
                       <PlayCircle className="w-8 h-8 sm:w-10 sm:h-10" aria-hidden="true" />
                     </span>
                   </div>
-                  <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-[calc(100%-7.5rem)]">
+                  <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-[3] flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-[calc(100%-7.5rem)]">
                     <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-primary text-white text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow-lg">
                       <Sparkles size={12} aria-hidden="true" />
                       Featured Series
@@ -778,12 +774,12 @@ const MessagePage: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <div className="absolute top-3 right-3 sm:top-4 sm:right-4 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-red-600 text-white text-[10px] font-black rounded-full flex items-center gap-1 shadow-lg">
+                  <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-[3] px-2.5 sm:px-3 py-1 sm:py-1.5 bg-red-600 text-white text-[10px] font-black rounded-full flex items-center gap-1 shadow-lg">
                     <Youtube size={12} aria-hidden="true" />
                     LATEST
                   </div>
                   {featuredPlaylist.latestVideoTitle && (
-                    <div className="hidden sm:block absolute bottom-4 inset-x-4 sm:inset-x-5">
+                    <div className="hidden sm:block absolute bottom-4 inset-x-4 sm:inset-x-5 z-[3]">
                       <div className="px-4 py-2.5 rounded-2xl bg-slate-950/75 backdrop-blur-md border border-white/15 text-white">
                         <span className="block text-[10px] font-extrabold uppercase tracking-[0.18em] text-secondary-light mb-0.5">
                           Latest Episode in Series
@@ -888,9 +884,10 @@ const MessagePage: React.FC = () => {
                     src={playlist.thumbnailUrl}
                     fallbackSrc={playlist.fallbackThumbnailUrl}
                     alt={playlist.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    refreshing={syncing}
+                    className="w-full h-full object-cover group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                  <div className="absolute inset-0 z-[2] bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                     <PlayCircle
                       size={56}
                       aria-hidden="true"
@@ -898,12 +895,12 @@ const MessagePage: React.FC = () => {
                     />
                   </div>
                   {playlist.videoCount && (
-                    <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-slate-950/75 backdrop-blur-sm text-white text-[10px] font-bold rounded-full flex items-center gap-1 border border-white/15">
+                    <div className="absolute bottom-3 left-3 z-[3] px-2.5 py-1 bg-slate-950/75 backdrop-blur-sm text-white text-[10px] font-bold rounded-full flex items-center gap-1 border border-white/15">
                       <ListVideo size={11} aria-hidden="true" />
                       {playlist.videoCount}
                     </div>
                   )}
-                  <div className="absolute top-3.5 right-3.5 px-3 py-1 bg-red-600 text-white text-[10px] font-black rounded-full flex items-center gap-1 shadow-lg">
+                  <div className="absolute top-3.5 right-3.5 z-[3] px-3 py-1 bg-red-600 text-white text-[10px] font-black rounded-full flex items-center gap-1 shadow-lg">
                     <Youtube size={12} aria-hidden="true" />
                     PLAYLIST
                   </div>

@@ -10,6 +10,10 @@ import {
   ChevronUp,
   Menu,
   X,
+  Home,
+  Info,
+  BookOpen,
+  PlayCircle,
   Facebook,
   Youtube,
   Instagram,
@@ -27,11 +31,11 @@ import { WhatsAppIcon, TelegramIcon } from "./BrandIcons";
 import { MINISTRY_INFO, SOCIAL_CHANNELS } from "./ministryData";
 
 const navItems = [
-  { text: "Home", link: "/" },
-  { text: "About Us", link: "/about" },
-  { text: "Library", link: "/library" },
-  { text: "Contact", link: "/contact" },
-  { text: "Messages", link: "/message" },
+  { text: "Home", link: "/", icon: Home, subtitle: "Worship, Promise & Locations" },
+  { text: "About Us", link: "/about", icon: Info, subtitle: "Our Founder, Mission & Faith" },
+  { text: "Library", link: "/library", icon: BookOpen, subtitle: "Devuni Sparsha Magazines" },
+  { text: "Messages", link: "/message", icon: PlayCircle, subtitle: "Sermons & Fasting Series" },
+  { text: "Contact", link: "/contact", icon: Phone, subtitle: "Churches, Timings & Office" },
 ];
 
 export const Navbar: React.FC = memo(function Navbar() {
@@ -39,6 +43,7 @@ export const Navbar: React.FC = memo(function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let ticking = false;
@@ -62,138 +67,248 @@ export const Navbar: React.FC = memo(function Navbar() {
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
-    const handlePointerDown = (e: MouseEvent) => {
+    const handlePointerDown = (e: PointerEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     };
     document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("pointerdown", handlePointerDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
     };
   }, [isOpen]);
 
   const toggleMenu = useCallback(() => setIsOpen((prev) => !prev), []);
   const closeMenu = useCallback(() => setIsOpen(false), []);
 
-  return (
-    <header className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 w-[92%] sm:w-[95%] max-w-5xl z-50">
-      <nav
-        ref={navRef}
-        aria-label="Primary navigation"
-        className={`rounded-2xl md:rounded-full py-2.5 md:py-3 transition-[background-color,box-shadow,border-color] duration-300 ease-out border ${
-          scrolled
-            ? "bg-white/95 backdrop-blur-md shadow-premium border-primary/10"
-            : "bg-white/88 backdrop-blur-md shadow-sm border-white/60"
-        }`}
-      >
-        <div className="container mx-auto px-3.5 sm:px-5 md:px-6 flex items-center justify-between gap-2">
-          <Link
-            href="/"
-            className="text-primary font-black text-base sm:text-xl lg:text-2xl tracking-tighter flex items-center gap-2 rounded-full whitespace-nowrap shrink-0 focus-visible:outline-primary"
-            prefetch={true}
-          >
-            <img
-              src="/Logo.png"
-              alt=""
-              width={40}
-              height={40}
-              decoding="async"
-              className="w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 object-contain shrink-0"
-            />
-            <span className="inline">Epaphras Ministries</span>
-          </Link>
+  const currentItem =
+    navItems.find((item) =>
+      item.link === "/" ? pathname === "/" : pathname.startsWith(item.link),
+    ) || navItems[0];
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-0.5 lg:space-x-1.5 shrink-0">
-            {navItems.map((item) => {
-              const isActive =
-                item.link === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.link);
-              return (
-                <Link
-                  key={item.text}
-                  href={item.link}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`px-3 lg:px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-200 relative group ${
-                    isActive
-                      ? "text-primary bg-primary/10"
-                      : "text-slate-700 hover:text-primary hover:bg-primary/5"
-                  }`}
-                  prefetch={true}
-                >
-                  {item.text}
-                  <span
-                    className={`absolute bottom-1 left-3 right-3 lg:left-4 lg:right-4 h-0.5 bg-primary transition-transform duration-200 origin-center ${
+  return (
+    <>
+      {/* Dimmed backdrop when mobile drawer is open */}
+      <AnimatePresence>
+        {isOpen && (
+          <m.div
+            key="mobile-nav-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={closeMenu}
+            aria-hidden="true"
+            className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-sm md:hidden"
+          />
+        )}
+      </AnimatePresence>
+
+      <header className="fixed top-3 sm:top-4 md:top-6 left-1/2 -translate-x-1/2 w-[94%] sm:w-[95%] max-w-5xl z-50">
+        <nav
+          ref={navRef}
+          aria-label="Primary navigation"
+          className={`rounded-2xl md:rounded-full py-2 sm:py-2.5 md:py-3 transition-[background-color,box-shadow,border-color] duration-300 ease-out border ${
+            scrolled || isOpen
+              ? "bg-white md:bg-white/95 backdrop-blur-xl shadow-premium border-primary/15"
+              : "bg-white/95 md:bg-white/90 backdrop-blur-md shadow-sm border-white/80"
+          }`}
+        >
+          <div className="container mx-auto px-2.5 sm:px-5 md:px-6 flex items-center justify-between gap-2">
+            <Link
+              href="/"
+              className="text-primary font-black text-sm sm:text-xl lg:text-2xl tracking-tighter flex items-center gap-2 sm:gap-2.5 rounded-full whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-primary"
+              prefetch={true}
+            >
+              <img
+                src="/Logo.png"
+                alt=""
+                width={40}
+                height={40}
+                decoding="async"
+                className="w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 object-contain shrink-0"
+              />
+              <span className="flex flex-col leading-none">
+                <span>Epaphras Ministries</span>
+                <span className="md:hidden text-[10px] font-bold uppercase tracking-[0.14em] text-secondary mt-0.5">
+                  {currentItem.text}
+                </span>
+              </span>
+            </Link>
+
+            {/* Desktop Menu */}
+            <div className="hidden md:flex items-center space-x-0.5 lg:space-x-1.5 shrink-0">
+              {navItems.map((item) => {
+                const isActive =
+                  item.link === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.link);
+                return (
+                  <Link
+                    key={item.text}
+                    href={item.link}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`px-3 lg:px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-200 relative group ${
                       isActive
-                        ? "scale-x-100"
-                        : "scale-x-0 group-hover:scale-x-100"
+                        ? "text-primary bg-primary/10"
+                        : "text-slate-700 hover:text-primary hover:bg-primary/5"
                     }`}
-                  />
-                </Link>
-              );
-            })}
+                    prefetch={true}
+                  >
+                    {item.text}
+                    <span
+                      className={`absolute bottom-1 left-3 right-3 lg:left-4 lg:right-4 h-0.5 bg-primary transition-transform duration-200 origin-center ${
+                        isActive
+                          ? "scale-x-100"
+                          : "scale-x-0 group-hover:scale-x-100"
+                      }`}
+                    />
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Mobile Quick Controls */}
+            <div className="flex md:hidden items-center gap-1.5 shrink-0">
+              <a
+                href={SOCIAL_CHANNELS.youtube.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Watch DEVUNI SPARSHA on YouTube"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 active:scale-95 transition-[background-color,transform] duration-150"
+              >
+                <Youtube size={18} aria-hidden="true" />
+              </a>
+              <button
+                ref={menuButtonRef}
+                type="button"
+                onClick={toggleMenu}
+                aria-expanded={isOpen}
+                aria-controls="mobile-nav-menu"
+                aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+                className={`inline-flex items-center justify-center gap-1.5 h-10 px-2.5 min-[360px]:px-3 rounded-xl font-bold text-xs active:scale-95 transition-[background-color,color,transform] duration-150 ${
+                  isOpen
+                    ? "bg-primary text-white shadow-sm"
+                    : "bg-primary/10 text-primary hover:bg-primary/15"
+                }`}
+              >
+                {isOpen ? (
+                  <>
+                    <X size={18} aria-hidden="true" />
+                    <span className="hidden min-[360px]:inline">Close</span>
+                  </>
+                ) : (
+                  <>
+                    <Menu size={18} aria-hidden="true" />
+                    <span className="hidden min-[360px]:inline">Menu</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* Mobile Toggle */}
-          <button
-            type="button"
-            onClick={toggleMenu}
-            aria-expanded={isOpen}
-            aria-controls="mobile-nav-menu"
-            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="md:hidden p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 active:scale-95 transition-[background-color,transform] duration-150"
-          >
-            {isOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
+          {/* Mobile Drawer Menu */}
+          <AnimatePresence>
+            {isOpen && (
+              <m.div
+                id="mobile-nav-menu"
+                initial={{ opacity: 0, y: -10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className="absolute top-full left-0 right-0 mt-2.5 md:hidden bg-white rounded-3xl shadow-2xl overflow-hidden border border-primary/15 max-h-[calc(100svh-6rem)] overflow-y-auto"
+              >
+                <div className="p-3 space-y-1.5">
+                  {navItems.map((item) => {
+                    const isActive =
+                      item.link === "/"
+                        ? pathname === "/"
+                        : pathname.startsWith(item.link);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.text}
+                        href={item.link}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl transition-[background-color,color,transform] duration-150 active:scale-[0.99] ${
+                          isActive
+                            ? "bg-gradient-to-r from-primary to-secondary text-white shadow-md shadow-primary/20"
+                            : "text-slate-800 hover:bg-primary/5 active:bg-primary/10"
+                        }`}
+                        onClick={closeMenu}
+                        prefetch={true}
+                      >
+                        <span
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            isActive
+                              ? "bg-white/20 text-white"
+                              : "bg-primary/10 text-primary"
+                          }`}
+                        >
+                          <Icon size={18} aria-hidden="true" />
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-[15px] font-bold leading-tight">
+                            {item.text}
+                          </span>
+                          <span
+                            className={`block text-xs mt-0.5 truncate ${
+                              isActive ? "text-white/85" : "text-slate-500"
+                            }`}
+                          >
+                            {item.subtitle}
+                          </span>
+                        </span>
+                        <ChevronRight
+                          size={16}
+                          aria-hidden="true"
+                          className={`shrink-0 ${
+                            isActive ? "text-white/90" : "text-slate-400"
+                          }`}
+                        />
+                      </Link>
+                    );
+                  })}
+                </div>
 
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {isOpen && (
-            <m.div
-              id="mobile-nav-menu"
-              initial={{ opacity: 0, y: -12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.98 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-              className="absolute top-full left-0 right-0 mt-3 md:hidden bg-white/98 backdrop-blur-xl rounded-3xl shadow-premium overflow-hidden border border-primary/10"
-            >
-              <div className="flex flex-col p-3 space-y-1">
-                {navItems.map((item) => {
-                  const isActive =
-                    item.link === "/"
-                      ? pathname === "/"
-                      : pathname.startsWith(item.link);
-                  return (
-                    <Link
-                      key={item.text}
-                      href={item.link}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`px-4 py-3 rounded-2xl font-semibold transition-colors ${
-                        isActive
-                          ? "bg-primary text-white"
-                          : "text-slate-700 hover:bg-primary/10 hover:text-primary"
-                      }`}
-                      onClick={closeMenu}
-                      prefetch={true}
-                    >
-                      {item.text}
-                    </Link>
-                  );
-                })}
-              </div>
-            </m.div>
-          )}
-        </AnimatePresence>
-      </nav>
-    </header>
+                {/* Quick Actions Strip inside Mobile Drawer */}
+                <div className="px-3 pb-3 pt-2 border-t border-slate-100 bg-slate-50/80 grid grid-cols-2 gap-2">
+                  <a
+                    href={SOCIAL_CHANNELS.youtube.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={closeMenu}
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-3 py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs shadow-sm active:scale-[0.98] transition-transform"
+                  >
+                    <Youtube size={16} aria-hidden="true" />
+                    Watch Live
+                  </a>
+                  <a
+                    href={MINISTRY_INFO.phoneHref}
+                    onClick={closeMenu}
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-3 py-2.5 rounded-xl bg-white text-primary font-bold text-xs border border-primary/15 shadow-sm active:scale-[0.98] transition-transform"
+                  >
+                    <Phone size={15} aria-hidden="true" />
+                    Call Church
+                  </a>
+                </div>
+              </m.div>
+            )}
+          </AnimatePresence>
+        </nav>
+      </header>
+    </>
   );
 });
 
@@ -251,11 +366,26 @@ const carouselSlides = [
 
 export const Carousel = memo(function Carousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [loadedSlides, setLoadedSlides] = useState<number[]>([0]);
   const [isPaused, setIsPaused] = useState(false);
   const [isTextCollapsed, setIsTextCollapsed] = useState(false);
   const [isHoveringText, setIsHoveringText] = useState(false);
   const [hasUserToggledText, setHasUserToggledText] = useState(false);
   const touchStartX = useRef<number | null>(null);
+
+  // Load only slide 0 immediately, then warm the next slide after initial paint settles
+  useEffect(() => {
+    const nextIdx = (currentIndex + 1) % carouselSlides.length;
+    setLoadedSlides((prev) =>
+      prev.includes(currentIndex) ? prev : [...prev, currentIndex],
+    );
+    const preloadTimer = setTimeout(() => {
+      setLoadedSlides((prev) =>
+        prev.includes(nextIdx) ? prev : [...prev, nextIdx],
+      );
+    }, currentIndex === 0 ? 1800 : 300);
+    return () => clearTimeout(preloadTimer);
+  }, [currentIndex]);
 
   const handleNext = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % carouselSlides.length);
@@ -348,14 +478,21 @@ export const Carousel = memo(function Carousel() {
         onTouchEnd={handleTouchEnd}
         className="relative max-w-7xl mx-auto w-full min-h-[480px] sm:min-h-[540px] h-[calc(100svh-8rem)] md:h-[calc(100svh-9.5rem)] max-h-[680px] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-premium-dark bg-slate-950 ring-1 ring-slate-900/10"
       >
-        {/* Stacked GPU crossfade + subtle Ken Burns zoom — keeps first slide immediately painted for optimal LCP */}
+        {/* Subtle dark shimmer backdrop visible only before the active hero image paints */}
+        <div
+          aria-hidden="true"
+          className="skeleton-shimmer-dark !absolute inset-0 z-0 pointer-events-none"
+        />
+        {/* Stacked GPU crossfade + subtle Ken Burns zoom — loads slide 0 immediately for optimal LCP and warms upcoming slides progressively */}
         {carouselSlides.map((slide, index) => {
           const isCurrent = index === currentIndex;
+          const shouldRender = isCurrent || loadedSlides.includes(index);
+          if (!shouldRender) return null;
           return (
             <div
               key={slide.src}
               aria-hidden={!isCurrent}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+              className={`absolute inset-0 bg-slate-950 transition-opacity duration-1000 ease-out ${
                 isCurrent ? "opacity-100 z-[1]" : "opacity-0 z-0 pointer-events-none"
               }`}
             >
@@ -658,8 +795,14 @@ const socialLinks = [
 
 export const Footer: React.FC = memo(function Footer() {
   const [showMap, setShowMap] = useState(false);
+  const [mapLoaded, setMapLoaded] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const toggleMap = useCallback(() => setShowMap((prev) => !prev), []);
+  const toggleMap = useCallback(() => {
+    setShowMap((prev) => {
+      if (prev) setMapLoaded(false);
+      return !prev;
+    });
+  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -773,22 +916,37 @@ export const Footer: React.FC = memo(function Footer() {
                 />
                 <div className="space-y-3">
                   <p className="text-slate-300 text-sm leading-relaxed">
-                    {MINISTRY_INFO.address}
+                    {MINISTRY_INFO.addressLines.map((line, idx) => (
+                      <React.Fragment key={line}>
+                        {line}
+                        {idx < MINISTRY_INFO.addressLines.length - 1 && <br />}
+                      </React.Fragment>
+                    ))}
                   </p>
-                  <button
-                    type="button"
-                    onClick={toggleMap}
-                    aria-expanded={showMap}
-                    aria-controls="footer-map-panel"
-                    className="inline-flex items-center gap-2 min-h-[40px] text-secondary-light hover:text-white hover:bg-white/15 active:scale-95 transition-[color,background-color,transform] duration-150 text-xs font-bold group bg-white/10 py-2.5 px-4 rounded-lg border border-white/10 w-fit focus-visible:outline-secondary-light"
-                  >
-                    <Map
-                      size={14}
-                      aria-hidden="true"
-                      className="group-hover:scale-105 transition-transform"
-                    />
-                    {showMap ? "Hide Map" : "View on Map"}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={toggleMap}
+                      aria-expanded={showMap}
+                      aria-controls="footer-map-panel"
+                      className="inline-flex items-center gap-2 min-h-[40px] text-secondary-light hover:text-white hover:bg-white/15 active:scale-95 transition-[color,background-color,transform] duration-150 text-xs font-bold group bg-white/10 py-2.5 px-4 rounded-lg border border-white/10 w-fit focus-visible:outline-secondary-light"
+                    >
+                      <Map
+                        size={14}
+                        aria-hidden="true"
+                        className="group-hover:scale-105 transition-transform"
+                      />
+                      {showMap ? "Hide Map" : "View on Map"}
+                    </button>
+                    <a
+                      href={MINISTRY_INFO.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-[color,background-color,transform] duration-150 text-xs font-bold py-2.5 px-3.5 rounded-lg border border-white/10 w-fit focus-visible:outline-secondary-light"
+                    >
+                      Directions
+                    </a>
+                  </div>
                 </div>
               </li>
               <li className="flex items-center gap-3.5">
@@ -831,6 +989,20 @@ export const Footer: React.FC = memo(function Footer() {
               transition={{ duration: 0.25, ease: "easeOut" }}
               className="mt-10 h-[360px] md:h-[420px] rounded-3xl overflow-hidden border border-white/15 shadow-2xl relative bg-slate-900"
             >
+              {!mapLoaded && (
+                <div
+                  aria-hidden="true"
+                  className="skeleton-shimmer-dark !absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 text-slate-300 pointer-events-none"
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center">
+                    <MapPin size={22} className="text-secondary-light" />
+                  </div>
+                  <div className="flex flex-col items-center gap-1.5">
+                    <span className="h-3 w-44 rounded-full bg-white/15" />
+                    <span className="h-2.5 w-32 rounded-full bg-white/10" />
+                  </div>
+                </div>
+              )}
               <iframe
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1910.965123064141!2d78.5885997!3d17.3322923!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcba1e6ff3181a5%3A0x7ce8f92a1e87217a!2sEpaphras%20Gospel%20Church%20Bhagyalatha%20colony!5e0!3m2!1sen!2sin!4v1768925067334!5m2!1sen!2sin"
                 width="100%"
@@ -840,6 +1012,10 @@ export const Footer: React.FC = memo(function Footer() {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 title="Epaphras Gospel Church Bhagyalatha Colony & Main Office Map"
+                onLoad={() => setMapLoaded(true)}
+                className={`transition-opacity duration-500 ${
+                  mapLoaded ? "opacity-100" : "opacity-0"
+                }`}
               />
             </m.div>
           )}

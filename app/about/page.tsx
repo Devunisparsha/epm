@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { SkeletonImage } from "../Skeleton";
 import { m } from "framer-motion";
 import {
   MapPin,
@@ -409,14 +409,16 @@ const AboutUs: React.FC = () => {
                   aria-hidden="true"
                 />
                 <div className="relative aspect-[4/5] rounded-[2rem] md:rounded-[2.25rem] overflow-hidden shadow-premium border-4 border-white bg-slate-900">
-                  <Image
+                  <SkeletonImage
                     src="/aboutus/speaker.webp"
                     alt="Brother Epaphras — Founder and Speaker of Epaphras Ministries"
-                    fill
-                    sizes="(max-width: 1024px) 90vw, 40vw"
-                    className="object-cover object-top"
+                    tone="dark"
+                    width={900}
+                    height={1125}
+                    loading="eager"
+                    className="w-full h-full object-cover object-top"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent p-5 sm:p-6 pt-16">
+                  <div className="absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent p-5 sm:p-6 pt-16">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider mb-2">
                       {t.speakerRoleBadge}
                     </span>

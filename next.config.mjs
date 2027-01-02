@@ -5,6 +5,9 @@ const nextConfig = {
     unoptimized: true,
   },
 
+  // Export routes as /route/index.html so both /about and /about/ resolve on GitHub Pages
+  trailingSlash: true,
+
   // Enable React strict mode for better performance debugging
   reactStrictMode: true,
 

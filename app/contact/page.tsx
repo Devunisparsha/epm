@@ -152,11 +152,12 @@ const Contact: React.FC = () => {
                 Main Office Address
               </h2>
               <p className="text-sm md:text-base text-slate-600 leading-relaxed mb-4">
-                Plot No. 6, Bhagyalatha Colony
-                <br />
-                Vanasthalipuram
-                <br />
-                Hyderabad – 500070, Telangana, India
+                {MINISTRY_INFO.addressLines.map((line, idx) => (
+                  <React.Fragment key={line}>
+                    {line}
+                    {idx < MINISTRY_INFO.addressLines.length - 1 && <br />}
+                  </React.Fragment>
+                ))}
               </p>
               <a
                 href={WORSHIP_LOCATIONS[1].mapsUrl}
